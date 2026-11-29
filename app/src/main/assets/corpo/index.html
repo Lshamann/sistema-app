@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Corpo do Caçador</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one phone-width column; the 3D character on a lit stage is the hero, like a character-select screen; controls and the muscle list stack under it. Single dark look by choice. */
+:root {
+  --bg: #0B0F1A;
+  --stage: #080B13;
+  --panel: #0F1626;
+  --line: #1E2A44;
+  --line-strong: #2B4F7A;
+  --fg: #E6EDF7;
+  --muted: #9AA8BF;
+  --accent: #4FC3F7;
+  --low: #8FB8DE;
+  --mid: #4FA3EE;
+  --high: #F5A524;
+  --display: "Oxanium", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+}
+html, body { background: var(--bg); color: var(--fg); }
+body { font-family: var(--body); font-size: 15px; }
+.app {
+  max-width: 560px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px 40px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.sys { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-size: 12px; letter-spacing: 3px; color: var(--muted); }
+.sys i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: block; }
+h1 { margin: 4px 0 0; font-family: var(--display); font-weight: 700; font-size: 22px; letter-spacing: 3px; color: var(--accent); }
+.sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+.viewport { position: relative; height: clamp(500px, 76vh, 740px); border: 1px solid var(--line); background: var(--stage); touch-action: pan-y; overflow: hidden; }
+.viewport canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+.viewport canvas:active { cursor: grabbing; }
+.corner { position: absolute; width: 14px; height: 14px; border-color: var(--accent); border-style: solid; pointer-events: none; }
+.c1 { top: 6px; left: 6px; border-width: 2px 0 0 2px; }
+.c2 { top: 6px; right: 6px; border-width: 2px 2px 0 0; }
+.c3 { bottom: 6px; left: 6px; border-width: 0 0 2px 2px; }
+.c4 { bottom: 6px; right: 6px; border-width: 0 2px 2px 0; }
+.callouts { position: absolute; inset: 0; pointer-events: none; }
+.callouts svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lbl {
+  position: absolute; top: 0; left: 0; width: 96px; padding: 4px 8px; box-sizing: border-box;
+  background: rgba(8,11,19,.86); border: 1px solid var(--line-strong); display: flex; flex-direction: column;
+  opacity: 0; will-change: transform, opacity;
+}
+.lbl .n { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lbl .p { font-family: var(--display); font-weight: 700; font-size: 18px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.nameplate { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; text-align: center; }
+.nameplate b { font-family: var(--display); font-weight: 700; font-size: 16px; letter-spacing: 4px; }
+.nameplate span { font-family: var(--display); font-size: 11px; letter-spacing: 2px; color: var(--muted); }
+.overlay { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; text-align: center; padding: 24px; background: var(--stage); font-family: var(--display); letter-spacing: 2px; color: var(--accent); font-size: 14px; }
+.overlay .pbar { width: 180px; height: 4px; background: #1A2438; }
+.overlay .pbar div { height: 4px; width: 0; background: var(--accent); }
+
+.tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.tools .hint { font-size: 12px; color: var(--muted); }
+.tools .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.icon-btn {
+  min-width: 44px; height: 44px; padding: 0 10px; border: 1px solid var(--line-strong); background: var(--panel);
+  color: var(--fg); font-family: var(--display); font-size: 12px; font-weight: 600; letter-spacing: 1px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.icon-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.panel { border: 1px solid var(--line); background: var(--panel); padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.panel h2 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 13px; letter-spacing: 3px; color: var(--muted); }
+.note { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0; }
+.rows { display: flex; flex-direction: column; gap: 10px; }
+.row { display: flex; flex-direction: column; gap: 5px; }
+.row .l { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; font-weight: 600; }
+.row .l span:last-child { font-family: var(--display); font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; }
+.bar { height: 5px; background: #1A2438; }
+.bar > div { height: 5px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); }
+.legend span { display: flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; display: block; }
+html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hidden] { display: none !important; }
+.in-app .app > header { display: none; }
+.in-app .app { padding-block: 12px 24px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <div class="sys"><i></i><span>SISTEMA · SELEÇÃO DE CAÇADOR</span></div>
+    <h1>CORPO DO CAÇADOR</h1>
+    <div class="sub">Carga muscular do treino de hoje</div>
+  </header>
+
+  <div class="viewport" id="vp">
+    <canvas id="cv" aria-label="Modelo 3D do personagem, com a carga estimada de cada músculo. Arraste para o lado para girar."></canvas>
+    <div class="callouts" id="callouts"><svg id="lines" aria-hidden="true"></svg></div>
+    <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+    <div class="nameplate"><b>[SEU NOME]</b><span>RANK E · NÍVEL 12</span></div>
+    <div class="overlay" id="overlay"><span id="ovText">[SISTEMA] CARREGANDO CAÇADOR… 0%</span><div class="pbar"><div id="ovBar"></div></div></div>
+  </div>
+
+  <div class="tools">
+    <span class="hint">Arraste para girar · pinça para zoom</span>
+    <div class="btns">
+      <button class="icon-btn" id="vFront" type="button">FRENTE</button>
+      <button class="icon-btn" id="vBack" type="button">COSTAS</button>
+      <button class="icon-btn" id="vLabels" type="button" aria-pressed="true">%</button>
+      <button class="icon-btn" id="vSpin" type="button" aria-label="Girar sozinho" aria-pressed="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"></path><path d="M20 4v5h-5"></path></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><i style="background: var(--low)"></i>Carga leve</span>
+    <span><i style="background: var(--mid)"></i>Moderada</span>
+    <span><i style="background: var(--high)"></i>Alta</span>
+  </div>
+
+  <section class="panel">
+    <h2>TODOS OS MÚSCULOS</h2>
+    <div class="rows" id="rows"></div>
+  </section>
+
+  <p class="note">A % é uma estimativa feita a partir do volume do treino (séries × repetições × carga) e do esforço informado.</p>
+</div>
+
+<script src="three.min.js"></script>
+<script>window.THREE || document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"><\/script>')</script>
+<script>
+(function () {
+  var emApp = /(^|[?&])app=1/.test(location.search);
+  if (emApp) document.documentElement.classList.add('in-app');
+  var vp = document.getElementById('vp'), cv = document.getElementById('cv');
+  var overlay = document.getElementById('overlay'), ovText = document.getElementById('ovText'), ovBar = document.getElementById('ovBar');
+  var LOAD = { 'Peitoral': 78, 'Quadríceps': 64, 'Tríceps': 55, 'Glúteos': 50, 'Ombros': 45, 'Abdômen': 40, 'Panturrilhas': 35, 'Posteriores': 30, 'Lombar': 25, 'Trapézio': 20, 'Dorsais': 15, 'Canelas': 15, 'Bíceps': 10, 'Antebraços': 8 };
+  var FULL = { 'Posteriores': 'Posteriores da coxa' };
+  function col(p) { return p < 25 ? '#8FB8DE' : p < 60 ? '#4FA3EE' : '#F5A524'; }
+
+  if (emApp) Object.keys(LOAD).forEach(function (k) { LOAD[k] = 0; });
+  var rowsEl = document.getElementById('rows');
+  function montarLista() {
+  rowsEl.innerHTML = '';
+  Object.keys(LOAD).sort(function (a, b) { return LOAD[b] - LOAD[a]; }).forEach(function (k) {
+    var p = LOAD[k], row = document.createElement('div'); row.className = 'row';
+    row.innerHTML = '<div class="l"><span></span><span></span></div><div class="bar"><div></div></div>';
+    row.querySelector('.l span:first-child').textContent = FULL[k] || k;
+    var v = row.querySelector('.l span:last-child'); v.textContent = p + '%'; v.style.color = col(p);
+    var f = row.querySelector('.bar div'); f.style.width = p + '%'; f.style.background = col(p);
+    rowsEl.appendChild(row);
+  });
+  }
+  montarLista();
+
+  // chamado pelo app: { nome, rank, nivel, carga: { 'Peitoral': 40, ... } }
+  window.setCarga = function (d) {
+    if (d && d.carga) Object.keys(d.carga).forEach(function (k) { if (k in LOAD) LOAD[k] = Math.round(d.carga[k]); });
+    montarLista();
+    if (typeof items !== 'undefined' && items) items.forEach(function (it) {
+      var p = LOAD[it.name], c = col(p), pe = it.el.querySelector('.p');
+      pe.textContent = p + '%'; pe.style.color = c; it.el.style.borderColor = c;
+      it.line.setAttribute('stroke', c); it.dot.setAttribute('fill', c);
+    });
+    if (d && d.nome) document.querySelector('.nameplate b').textContent = String(d.nome).toUpperCase();
+    if (d && d.rank) document.querySelector('.nameplate span').textContent = 'RANK ' + d.rank + ' · NÍVEL ' + d.nivel;
+  };
+
+  if (typeof THREE === 'undefined') { ovText.textContent = 'Não foi possível carregar o 3D neste aparelho.'; return; }
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // [muscle, x, y, z, normal x, y, z]: points on the model's surface, in metres, feet at y = 0
+  var ANCH = [["Trapézio",-0.1403,1.5811,-0.1452,-0.521,0.77,0.368],["Ombros",-0.1592,1.454,-0.0119,-0.883,0.175,0.435],["Peitoral",0.084,1.4265,0.1527,0.13,-0.187,0.974],["Bíceps",0.2377,1.3227,0.1602,0.01,0.122,0.992],["Abdômen",0.0015,1.2727,0.1174,-0.164,-0.154,0.974],["Antebraços",-0.2565,1.0496,-0.1642,0.149,0.182,0.972],["Quadríceps",0.1642,0.74,0.1908,0.392,-0.052,0.918],["Canelas",-0.1338,0.2755,-0.1728,-0.115,-0.332,0.936],["Panturrilhas",0.2317,0.3714,0.1493,0.35,-0.042,0.936],["Trapézio",-0.0117,1.5315,-0.2863,0.451,0.329,-0.83],["Ombros",0.2664,1.4418,-0.0746,0.889,-0.207,-0.41],["Dorsais",-0.1343,1.3218,-0.3363,0.012,0.009,-1.0],["Tríceps",-0.1942,1.2879,-0.3047,-0.567,0.256,-0.783],["Lombar",-0.0108,1.2401,-0.173,0.088,-0.426,-0.901],["Antebraços",0.2624,1.0519,0.1306,-0.492,-0.597,-0.634],["Glúteos",0.099,0.938,-0.2187,0.718,0.22,-0.66],["Posteriores",0.1749,0.4953,-0.0184,0.131,0.32,-0.938],["Panturrilhas",-0.1344,0.356,-0.3102,0.029,-0.226,-0.974]];
+
+  // ---------- renderer and stage ----------
+  var renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x080B13, 1);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  var scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0x080B13, 6, 12);
+  var camera = new THREE.PerspectiveCamera(26, 1, 0.1, 50);
+  var camDist = 5.2, lookY = 0.95, tilt = 0.06;
+  function placeCamera() { camera.position.set(0, lookY + Math.sin(tilt) * camDist, Math.cos(tilt) * camDist); camera.lookAt(0, lookY, 0); }
+  placeCamera();
+
+  // studio reflections
+  var envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x0c111d);
+  function softbox(w, h, color, k, p) {
+    var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), side: THREE.DoubleSide }));
+    m.position.set(p[0], p[1], p[2]); m.lookAt(0, 1, 0); envScene.add(m);
+  }
+  softbox(3, 3, 0xfff0dd, 2.6, [3, 4, 4]);
+  softbox(2, 4, 0x9fdcff, 1.8, [-4, 2.5, -3]);
+  softbox(6, 1.2, 0xffffff, 0.6, [0, 6, 0.5]);
+  softbox(3, 2, 0xffd9c0, 0.7, [-3.5, 1.5, 3]);
+  var pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+
+  var key = new THREE.DirectionalLight(0xffe9d6, 2.2);
+  key.position.set(1.8, 3.4, 2.6); key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  Object.assign(key.shadow.camera, { left: -1.2, right: 1.2, top: 2.2, bottom: -0.3, near: 0.5, far: 9 });
+  key.shadow.bias = -0.0005; key.shadow.normalBias = 0.02;
+  key.target.position.set(0, 0.9, 0); scene.add(key, key.target);
+  var rim = new THREE.DirectionalLight(0x8fd3ff, 2.0); rim.position.set(-2.4, 2.6, -2.8); scene.add(rim);
+  var rim2 = new THREE.DirectionalLight(0xffc49a, 0.9); rim2.position.set(2.6, 1.4, -2.2); scene.add(rim2);
+  scene.add(new THREE.HemisphereLight(0xbfd8ff, 0x140f0c, 0.35));
+
+  var floor = new THREE.Mesh(new THREE.CircleGeometry(3, 64), new THREE.ShadowMaterial({ opacity: 0.55 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  var grid = new THREE.GridHelper(6, 30, 0x1E3A5F, 0x111a2c);
+  grid.material.transparent = true; grid.material.opacity = 0.5; grid.position.y = 0.001; scene.add(grid);
+  var ring = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.52, 96), new THREE.MeshBasicMaterial({ color: 0x4FC3F7, transparent: true, opacity: 0.7, side: THREE.DoubleSide, toneMapped: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.003; scene.add(ring);
+  var ring2 = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.605, 96), new THREE.MeshBasicMaterial({ color: 0x4FC3F7, transparent: true, opacity: 0.25, side: THREE.DoubleSide, toneMapped: false }));
+  ring2.rotation.x = -Math.PI / 2; ring2.position.y = 0.003; scene.add(ring2);
+
+  var turntable = new THREE.Group(); scene.add(turntable);
+
+  // breathing: a gentle swell of the chest and back, done in the vertex shader because the model has no skeleton yet
+  var breath = { value: 0 };
+  function addBreathing(mat) {
+    mat.onBeforeCompile = function (sh) {
+      sh.uniforms.uBreath = breath;
+      sh.vertexShader = 'uniform float uBreath;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\n' +
+        'float bw = smoothstep(1.12, 1.30, position.y) * (1.0 - smoothstep(1.46, 1.58, position.y));\n' +
+        'bw *= 1.0 - smoothstep(0.15, 0.22, abs(position.x));\n' +
+        'transformed += normal * bw * uBreath * 0.006;\n' +
+        'transformed.y += smoothstep(1.3, 1.6, position.y) * uBreath * 0.004;');
+    };
+  }
+
+  // ---------- callouts ----------
+  var svgNS = 'http://www.w3.org/2000/svg';
+  var linesSvg = document.getElementById('lines'), callEl = document.getElementById('callouts');
+  var LBL_W = 96, LBL_H = 44, items = [], showLabels = true;
+  ANCH.forEach(function (a) {
+    var name = a[0], c = col(LOAD[name]);
+    var el = document.createElement('div'); el.className = 'lbl';
+    el.innerHTML = '<span class="n"></span><span class="p"></span>';
+    el.querySelector('.n').textContent = name;
+    var p = el.querySelector('.p'); p.textContent = LOAD[name] + '%'; p.style.color = c;
+    el.style.borderColor = c;
+    callEl.appendChild(el);
+    var line = document.createElementNS(svgNS, 'polyline');
+    line.setAttribute('fill', 'none'); line.setAttribute('stroke', c); line.setAttribute('stroke-width', '1.3'); line.setAttribute('opacity', '0');
+    var dot = document.createElementNS(svgNS, 'circle');
+    dot.setAttribute('r', '4'); dot.setAttribute('fill', c); dot.setAttribute('stroke', '#080B13'); dot.setAttribute('stroke-width', '1.5'); dot.setAttribute('opacity', '0');
+    linesSvg.appendChild(line); linesSvg.appendChild(dot);
+    items.push({ name: name, pos: new THREE.Vector3(a[1], a[2], a[3]), nrm: new THREE.Vector3(a[4], a[5], a[6]).normalize(), el: el, line: line, dot: dot, cur: null, curLeft: null, alpha: 0 });
+  });
+  var wp = new THREE.Vector3(), wn = new THREE.Vector3(), toCam = new THREE.Vector3();
+  function layoutCol(list, Hh) {
+    list.sort(function (a, b) { return a.sy - b.sy; });
+    var gap = LBL_H + 4, top = 8, bottom = Hh - LBL_H - 56, prev = -1e9;
+    list.forEach(function (it) { it.ty = Math.max(top, it.sy - LBL_H / 2, prev + gap); prev = it.ty; });
+    for (var i = list.length - 1; i >= 0; i--) {
+      var lim = i === list.length - 1 ? bottom : list[i + 1].ty - gap;
+      if (list[i].ty > lim) list[i].ty = lim;
+    }
+  }
+  function updateCallouts(dt) {
+    var W = vp.clientWidth, Hh = vp.clientHeight, left = [], right = [];
+    turntable.updateMatrixWorld(true);
+    items.forEach(function (it) {
+      wp.copy(it.pos); turntable.localToWorld(wp);
+      wn.copy(it.nrm).applyQuaternion(turntable.quaternion);
+      toCam.copy(camera.position).sub(wp).normalize();
+      var target = showLabels ? Math.max(0, Math.min(1, (wn.dot(toCam) - 0.35) / 0.3)) : 0;
+      it.alpha += (target - it.alpha) * Math.min(1, dt * 10);
+      if (it.alpha <= 0.02) return;
+      wp.project(camera);
+      it.sx = (wp.x * 0.5 + 0.5) * W; it.sy = (-wp.y * 0.5 + 0.5) * Hh;
+      (it.sx < W / 2 ? left : right).push(it);
+    });
+    layoutCol(left, Hh); layoutCol(right, Hh);
+    left.forEach(function (it) { it.lx = 8; it.isLeft = true; });
+    right.forEach(function (it) { it.lx = W - 8 - LBL_W; it.isLeft = false; });
+    items.forEach(function (it) {
+      if (it.alpha <= 0.02) {
+        it.el.style.opacity = '0'; it.line.setAttribute('opacity', '0'); it.dot.setAttribute('opacity', '0'); it.cur = null; return;
+      }
+      if (it.cur === null || it.curLeft !== it.isLeft) it.cur = it.ty;
+      it.curLeft = it.isLeft;
+      it.cur += (it.ty - it.cur) * 0.25;
+      var y = it.cur;
+      it.el.style.transform = 'translate(' + it.lx + 'px,' + y.toFixed(1) + 'px)';
+      it.el.style.opacity = it.alpha.toFixed(3);
+      var ex = it.isLeft ? it.lx + LBL_W : it.lx, ey = y + LBL_H / 2, bx = it.isLeft ? ex + 10 : ex - 10;
+      it.line.setAttribute('points', ex + ',' + ey.toFixed(1) + ' ' + bx + ',' + ey.toFixed(1) + ' ' + it.sx.toFixed(1) + ',' + it.sy.toFixed(1));
+      it.line.setAttribute('opacity', (it.alpha * 0.9).toFixed(3));
+      it.dot.setAttribute('cx', it.sx.toFixed(1)); it.dot.setAttribute('cy', it.sy.toFixed(1)); it.dot.setAttribute('opacity', it.alpha.toFixed(3));
+    });
+  }
+
+  // ---------- turning ----------
+  var rotY = 0, velY = 0, autoSpin = !reduced, idleT = 0, tween = null, dragging = false;
+  var spinBtn = document.getElementById('vSpin'), lblBtn = document.getElementById('vLabels');
+  function setSpin(v) { autoSpin = v; spinBtn.setAttribute('aria-pressed', String(v)); }
+  setSpin(autoSpin);
+  spinBtn.addEventListener('click', function () { setSpin(!autoSpin); });
+  lblBtn.addEventListener('click', function () { showLabels = !showLabels; lblBtn.setAttribute('aria-pressed', String(showLabels)); });
+  function wrap(a) { a = ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI); return a > Math.PI ? a - 2 * Math.PI : a; }
+  function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function turnTo(a) { setSpin(false); velY = 0; tween = { from: rotY, to: rotY + wrap(a - rotY), t: 0 }; }
+  document.getElementById('vFront').addEventListener('click', function () { turnTo(0); });
+  document.getElementById('vBack').addEventListener('click', function () { turnTo(Math.PI); });
+
+  var pointers = new Map(), lastX = 0, lastY = 0, lastT = 0, pinchStart = 0, distStart = 0;
+  cv.addEventListener('pointerdown', function (e) {
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) { dragging = true; lastX = e.clientX; lastY = e.clientY; lastT = performance.now(); velY = 0; tween = null; }
+    if (pointers.size === 2) {
+      var p = Array.from(pointers.values());
+      pinchStart = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); distStart = camDist;
+    }
+    cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1 && dragging) {
+      var dx = e.clientX - lastX, dy = e.clientY - lastY, now = performance.now(), dt = Math.max(1, now - lastT) / 1000;
+      if (Math.abs(dx) > 0 && autoSpin) setSpin(false);
+      rotY += dx * 0.01;
+      velY = velY * 0.5 + (dx * 0.01 / dt) * 0.5;
+      tilt = Math.max(-0.05, Math.min(0.35, tilt + dy * 0.002)); placeCamera();
+      lastX = e.clientX; lastY = e.clientY; lastT = now;
+    } else if (pointers.size === 2 && pinchStart) {
+      var p = Array.from(pointers.values());
+      camDist = Math.max(2.2, Math.min(7, distStart * pinchStart / Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y)));
+      lookY = 0.95 + (5.2 - camDist) * 0.12;
+      placeCamera();
+    }
+  });
+  function endPointer(e) {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinchStart = 0;
+    if (pointers.size === 0) { dragging = false; if (performance.now() - lastT > 80) velY = 0; }
+  }
+  cv.addEventListener('pointerup', endPointer);
+  cv.addEventListener('pointercancel', endPointer);
+
+  function resize() {
+    var r = vp.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    renderer.setSize(r.width, r.height, false);
+    camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(vp); else window.addEventListener('resize', resize);
+
+  var ready = false, last = performance.now(), t0 = last;
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    var time = (now - t0) / 1000;
+    if (tween) {
+      tween.t = Math.min(1, tween.t + dt / 1.1);
+      rotY = tween.from + (tween.to - tween.from) * ease(tween.t);
+      if (tween.t >= 1) tween = null;
+    } else if (!dragging) {
+      if (Math.abs(velY) > 0.01) { rotY += velY * dt; velY *= Math.pow(0.04, dt); }
+      else if (autoSpin) rotY += 0.35 * dt;
+    }
+    turntable.rotation.y = rotY;
+    breath.value = reduced ? 0 : Math.sin(time * 2 * Math.PI / 4.2);
+    turntable.position.y = reduced ? 0 : 0.0;
+    ring.material.opacity = 0.55 + Math.sin(time * 1.7) * 0.15;
+    ring2.scale.setScalar(1 + ((time * 0.4) % 1) * 0.35);
+    ring2.material.opacity = 0.3 * (1 - ((time * 0.4) % 1));
+    renderer.render(scene, camera);
+    if (ready) updateCallouts(dt);
+    requestAnimationFrame(frame);
+  }
+  resize();
+  requestAnimationFrame(frame);
+
+  // ---------- the model: geometry packed as base64 text, textures as JPG ----------
+  var GEO = {"nv": 173169, "ni": 856317, "min": [-0.34896, 0.0, -0.32636], "range": [0.69792, 1.897253, 0.652721]};
+  function progress(pct) {
+    pct = Math.max(0, Math.min(100, Math.round(pct)));
+    ovText.textContent = '[SISTEMA] CARREGANDO CAÇADOR… ' + pct + '%';
+    ovBar.style.width = pct + '%';
+  }
+  function fail() { ovText.textContent = 'Não foi possível carregar o personagem.'; ovBar.parentNode.hidden = true; }
+  function loadText(url) {
+    return new Promise(function (res, rej) {
+      var x = new XMLHttpRequest(); x.open('GET', url); x.responseType = 'text';
+      x.onprogress = function (e) { progress((e.loaded / (e.lengthComputable ? e.total : 7799512)) * 85); };
+      x.onload = function () { x.status < 400 ? res(x.responseText) : rej(); };
+      x.onerror = rej; x.send();
+    });
+  }
+  var texLoader = new THREE.TextureLoader();
+  function loadTex(url, srgb) {
+    return new Promise(function (res, rej) {
+      texLoader.load(url, function (t) {
+        t.flipY = false;
+        if (srgb) t.encoding = THREE.sRGBEncoding;
+        t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        t.needsUpdate = true; res(t);
+      }, undefined, rej);
+    });
+  }
+  function decode(b64) {
+    var bin = atob(b64), n = bin.length, u8 = new Uint8Array(n);
+    for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+    var buf = u8.buffer, nv = GEO.nv, off = 0;
+    var qp = new Uint16Array(buf, off, nv * 3); off += nv * 6;
+    var qn = new Int8Array(buf, off, nv * 4); off += nv * 4;
+    var qu = new Uint16Array(buf, off, nv * 2); off += nv * 4;
+    var idx = new Uint32Array(buf.slice(off, off + GEO.ni * 4));
+    var pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
+    for (var v = 0; v < nv; v++) {
+      for (var k = 0; k < 3; k++) {
+        pos[v * 3 + k] = GEO.min[k] + qp[v * 3 + k] / 65535 * GEO.range[k];
+        nrm[v * 3 + k] = qn[v * 4 + k] / 127;
+      }
+      uv[v * 2] = qu[v * 2] / 65535; uv[v * 2 + 1] = qu[v * 2 + 1] / 65535;
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.setIndex(new THREE.BufferAttribute(idx, 1));
+    g.computeBoundingSphere();
+    return g;
+  }
+  Promise.all([loadText('cacador-geo.txt'), loadTex('pele-cor.jpg', true), loadTex('pele-aspereza.jpg', false), loadTex('pele-relevo.jpg', false)])
+    .then(function (r) {
+      progress(92);
+      var geo = decode(r[0]);
+      var mat = new THREE.MeshStandardMaterial({
+        map: r[1], roughnessMap: r[2], normalMap: r[3], normalScale: new THREE.Vector2(0.9, -0.9),
+        metalness: 0, roughness: 1, envMapIntensity: 0.85, side: THREE.DoubleSide
+      });
+      addBreathing(mat);
+      var mesh = new THREE.Mesh(geo, mat);
+      mesh.castShadow = true; mesh.receiveShadow = true;
+      turntable.add(mesh);
+      overlay.hidden = true; ready = true;
+    })
+    .catch(fail);
+})();
+</script>
+
+</body>
+</html>
