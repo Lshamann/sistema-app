@@ -78,6 +78,7 @@ fun App(vm: AppViewModel) {
     }
 
     PreviaDialogo(vm)
+    EventoDialogo(vm)
 
     if (e.perfil == null) {
         CadastroTela(inicial = e.perfilAnterior, aoConcluir = vm::criarPerfil)

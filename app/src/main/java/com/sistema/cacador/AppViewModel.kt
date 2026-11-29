@@ -7,6 +7,7 @@ import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.sistema.cacador.data.*
+import com.sistema.cacador.lembrete.Lembretes
 import com.sistema.cacador.saude.SaudeManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,6 +21,8 @@ import java.time.YearMonth
 import java.time.ZoneId
 import kotlin.math.max
 import kotlin.math.min
+
+data class Evento(val titulo: String, val linha: String, val detalhe: String)
 
 data class SaudeStatus(
     val disponibilidade: Int = -1,
@@ -46,14 +49,22 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
     private val _previa = MutableStateFlow<Leitura?>(null)
     val previa: StateFlow<Leitura?> = _previa.asStateFlow()
 
+    /** Level up ou promoção de rank, para a janela animada. */
+    private val _evento = MutableStateFlow<Evento?>(null)
+    val evento: StateFlow<Evento?> = _evento.asStateFlow()
+
     init {
         atualizar { verificarDia(it) }
+        if (_estado.value.lembreteAtivo) Lembretes.agendar(app, _estado.value.lembreteHora)
         viewModelScope.launch { checarSaude(sincronizar = true) }
     }
 
     private fun atualizar(f: (Estado) -> Estado) {
+        val antes = _estado.value
         _estado.update(f)
-        repo.salvar(_estado.value)
+        val depois = _estado.value
+        repo.salvar(depois)
+        detectarEvento(antes, depois)
     }
 
     private fun hoje(): String = LocalDate.now().toString()
@@ -113,45 +124,70 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
     // ---------------- dungeons ----------------
 
     fun entrarDungeon(id: String) = atualizar {
-        it.copy(treinoAtivo = id, treinoInicio = System.currentTimeMillis(), treinoFeitos = emptySet())
+        it.copy(treinoAtivo = id, treinoInicio = System.currentTimeMillis(), treinoFeitos = emptySet(), treinoSeries = emptyMap())
     }
 
     fun marcarDungeon(i: Int) = atualizar { e ->
         e.copy(treinoFeitos = if (i in e.treinoFeitos) e.treinoFeitos - i else e.treinoFeitos + i)
     }
 
-    fun abandonarDungeon() = atualizar { it.copy(treinoAtivo = null, treinoFeitos = emptySet()) }
+    fun abandonarDungeon() = atualizar { it.copy(treinoAtivo = null, treinoFeitos = emptySet(), treinoSeries = emptyMap()) }
+
+    fun registrarSerie(i: Int, valor: Int, carga: String?) = atualizar { e ->
+        val treino = e.plano?.treinos?.firstOrNull { it.id == e.treinoAtivo } ?: return@atualizar e
+        val item = treino.itens.getOrNull(i) ?: return@atualizar e
+        val lista = (e.treinoSeries[i] ?: emptyList()) + SerieFeita(valor, carga)
+        e.copy(
+            treinoSeries = e.treinoSeries + (i to lista),
+            treinoFeitos = if (lista.size >= item.series) e.treinoFeitos + i else e.treinoFeitos
+        )
+    }
+
+    fun desfazerSerie(i: Int) = atualizar { e ->
+        val lista = e.treinoSeries[i]?.dropLast(1) ?: return@atualizar e
+        e.copy(
+            treinoSeries = if (lista.isEmpty()) e.treinoSeries - i else e.treinoSeries + (i to lista),
+            treinoFeitos = e.treinoFeitos - i
+        )
+    }
 
     fun concluirDungeon() {
         val e = _estado.value
         val treino = e.plano?.treinos?.firstOrNull { it.id == e.treinoAtivo } ?: return
-        if (e.treinoFeitos.isEmpty()) return
+        val feitosIdx = e.treinoSeries.filterValues { it.isNotEmpty() }.keys.ifEmpty { e.treinoFeitos }
+        if (feitosIdx.isEmpty()) return
         val inicio = Instant.ofEpochMilli(e.treinoInicio)
         val fim = maxOf(Instant.now(), inicio.plusSeconds(60))
         atualizar { s0 ->
             var s = s0
             var forca = false; var cardio = false; var mob = false
+            val linhas = mutableListOf<String>()
             treino.itens.forEachIndexed { i, item ->
-                if (i !in s0.treinoFeitos) return@forEachIndexed
+                if (i !in feitosIdx) return@forEachIndexed
                 val ex = Biblioteca.resolver(item)
                 when (ex.tipo) { Tipo.FORCA -> forca = true; Tipo.CARDIO -> cardio = true; Tipo.MOBILIDADE -> mob = true }
-                val series = if (ex.unidade == Unidade.MIN) item.alvo / 10.0 else item.series.toDouble()
-                s = Jogo.aplicarCarga(s, ex.musculos, series)
+                val registradas = s0.treinoSeries[i].orEmpty()
+                val volume = when {
+                    ex.unidade == Unidade.MIN -> (registradas.sumOf { it.valor }.takeIf { it > 0 } ?: item.alvo) / 10.0
+                    registradas.isNotEmpty() -> registradas.size.toDouble()
+                    else -> item.series.toDouble()
+                }
+                s = Jogo.aplicarCarga(s, ex.musculos, volume)
+                val valores = if (registradas.isNotEmpty()) registradas.joinToString(", ") { it.valor.toString() } else "${item.series}×${item.alvo}"
+                val cargas = registradas.mapNotNull { it.carga }.distinct().ifEmpty { listOfNotNull(item.carga) }
+                linhas += "${ex.nome}: $valores ${ex.unidade.sufixo}" +
+                    (if (cargas.isNotEmpty()) " (${cargas.joinToString(" / ")})" else "") +
+                    " [alvo ${item.series}×${item.alvo}]"
             }
-            val completa = s0.treinoFeitos.size == treino.itens.size
-            val feitos = treino.itens.filterIndexed { i, _ -> i in s0.treinoFeitos }.map { item ->
-                val ex = Biblioteca.resolver(item)
-                val volume = if (ex.unidade == Unidade.MIN) "${item.alvo} min" else "${item.series}×${item.alvo} ${ex.unidade.sufixo}"
-                ex.nome + " " + volume + (item.carga?.let { " ($it)" } ?: "")
-            }
+            val completa = treino.itens.indices.all { i -> (s0.treinoSeries[i]?.size ?: if (i in s0.treinoFeitos) treino.itens[i].series else 0) >= treino.itens[i].series }
             s = s.copy(historico = (s.historico + RegistroTreino(
                 data = hoje(), nome = treino.nome, origem = "Sistema",
-                minutos = Duration.between(inicio, fim).toMinutes(), itens = feitos, completo = completa
+                minutos = Duration.between(inicio, fim).toMinutes(), itens = linhas, completo = completa
             )).takeLast(80))
-            val xp = 20L * s0.treinoFeitos.size + if (completa) 60L else 0L
+            val xp = 20L * feitosIdx.size + if (completa) 60L else 0L
             val a = s.atributos
             s = s.copy(
-                treinoAtivo = null, treinoFeitos = emptySet(),
+                treinoAtivo = null, treinoFeitos = emptySet(), treinoSeries = emptyMap(),
                 atributos = a.copy(
                     forca = a.forca + if (forca) 1 else 0,
                     energia = a.energia + if (cardio) 1 else 0,
@@ -159,15 +195,41 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
                 )
             )
             val ganhos = listOfNotNull("Força +1".takeIf { forca }, "Energia +1".takeIf { cardio }, "Agilidade +1".takeIf { mob })
-            s = Jogo.msg(s, (if (completa) "[DUNGEON LIMPA] " else "[DUNGEON ABANDONADA NO MEIO] ") +
+            s = Jogo.msg(s, (if (completa) "[DUNGEON LIMPA] " else "[DUNGEON CONCLUÍDA PELA METADE] ") +
                 "${treino.nome}: +$xp XP" + ganhos.joinToString("") { " · $it" })
             Jogo.ganharXp(s, xp)
         }
         if (saude.GRAVAR_TREINOS in _saude.value.concedidas) {
             val semEquip = treino.itens.all { Biblioteca.resolver(it).requer.isEmpty() }
             viewModelScope.launch {
-                runCatching { saude.gravarTreino(inicio, fim, "Sistema: ${treino.nome}", semEquip) }
+                runCatching { saude.gravarTreino(inicio, fim, "Arise: ${treino.nome}", semEquip) }
             }
+        }
+    }
+
+    // ---------------- lembrete ----------------
+
+    fun configurarLembrete(ativo: Boolean, hora: Int) {
+        atualizar { it.copy(lembreteAtivo = ativo, lembreteHora = hora.coerceIn(0, 23)) }
+        if (ativo) Lembretes.agendar(app, hora) else Lembretes.cancelar(app)
+    }
+
+    // ---------------- level up ----------------
+
+    fun fecharEvento() {
+        _evento.value = null
+    }
+
+    private fun detectarEvento(antes: Estado, depois: Estado) {
+        if (antes.perfil == null || depois.perfil == null) return
+        val r0 = Jogo.rank(antes)
+        val r1 = Jogo.rank(depois)
+        when {
+            r1 != r0 -> _evento.value = Evento("PROMOÇÃO", "Rank $r0 → Rank $r1", "Você agora é um Caçador Rank $r1.")
+            depois.nivel > antes.nivel -> _evento.value = Evento(
+                "LEVEL UP!", "Nível ${antes.nivel} → ${depois.nivel}",
+                "Título: ${Jogo.titulo(depois)}. As missões ficaram um pouco mais difíceis."
+            )
         }
     }
 
@@ -236,7 +298,7 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     fun relatorio(comentario: String): String =
-        Arquivos.relatorio(_estado.value, comentario, _saude.value.concedidas.isNotEmpty())
+        Arquivos.relatorio(_estado.value, comentario, _saude.value.concedidas.isNotEmpty(), Tutoriais.ids(app))
 
     // ---------------- saúde ----------------
 

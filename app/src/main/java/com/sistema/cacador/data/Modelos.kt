@@ -92,8 +92,14 @@ data class ItemTreino(
     val unidade: Unidade? = null,
     val dica: String? = null,
     val carga: String? = null,
-    val descansoSeg: Int? = null
+    val descansoSeg: Int? = null,
+    /** id do tutorial (ver assets/tutoriais); se faltar, usa o exId */
+    val tutorial: String? = null
 )
+
+/** Uma série registrada na dungeon: reps (ou segundos/minutos) feitas de verdade e a carga usada. */
+@Serializable
+data class SerieFeita(val valor: Int, val carga: String? = null)
 
 @Serializable
 data class Treino(
@@ -163,6 +169,7 @@ data class Estado(
     val treinoAtivo: String? = null,
     val treinoInicio: Long = 0,
     val treinoFeitos: Set<Int> = emptySet(),
+    val treinoSeries: Map<Int, List<SerieFeita>> = emptyMap(),
     // boss
     val bosses: List<BossTentativa> = emptyList(),
     val bossesVencidos: Int = 0,
@@ -174,6 +181,9 @@ data class Estado(
     val sonoUltimaNoiteMin: Long = 0,
     val cardioSemanaMin: Long = 0,
     val ultimaSync: Long = 0,
+    // lembrete diário da missão
+    val lembreteAtivo: Boolean = false,
+    val lembreteHora: Int = 19,
     // registro do Sistema
     val mensagens: List<Mensagem> = emptyList()
 )

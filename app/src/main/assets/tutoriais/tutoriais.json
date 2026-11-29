@@ -1,0 +1,925 @@
+[
+ {
+  "id": "flexao",
+  "nome": "Flexão",
+  "aliases": [],
+  "imagens": [
+   "flexao_0.webp",
+   "flexao_1.webp"
+  ],
+  "passos": [
+   "Mãos no chão um pouco mais abertas que os ombros, corpo reto da cabeça aos calcanhares.",
+   "Desça dobrando os cotovelos até o peito quase encostar no chão.",
+   "Empurre o chão e volte estendendo os braços."
+  ],
+  "atencao": "Não deixe o quadril cair nem empinar. Se ainda não sai, apoie os joelhos."
+ },
+ {
+  "id": "flexao_diamante",
+  "nome": "Flexão diamante",
+  "aliases": [],
+  "imagens": [
+   "flexao_diamante_0.webp",
+   "flexao_diamante_1.webp"
+  ],
+  "passos": [
+   "Mãos juntas embaixo do peito, polegares e indicadores formando um losango.",
+   "Desça com os cotovelos rentes ao corpo.",
+   "Suba estendendo os braços."
+  ],
+  "atencao": "Cotovelos apontando para trás, não para os lados."
+ },
+ {
+  "id": "flexao_inclinada",
+  "nome": "Flexão inclinada",
+  "aliases": [],
+  "imagens": [
+   "flexao_inclinada_0.webp",
+   "flexao_inclinada_1.webp"
+  ],
+  "passos": [
+   "Mãos apoiadas na beira de um banco, sofá ou mesa firme.",
+   "Corpo reto, desça o peito até o apoio.",
+   "Empurre de volta."
+  ],
+  "atencao": "Quanto mais alto o apoio, mais fácil. Bom para quem ainda não faz a flexão no chão."
+ },
+ {
+  "id": "flexao_declinada",
+  "nome": "Flexão declinada",
+  "aliases": [
+   "custom_flexao_declinada"
+  ],
+  "imagens": [
+   "flexao_declinada_0.webp",
+   "flexao_declinada_1.webp"
+  ],
+  "passos": [
+   "Pés apoiados numa cadeira ou no sofá, mãos no chão.",
+   "Corpo reto, desça até o rosto chegar perto do chão.",
+   "Empurre de volta."
+  ],
+  "atencao": "Mais difícil que a normal e pega mais a parte de cima do peito e os ombros."
+ },
+ {
+  "id": "flexao_pike",
+  "nome": "Flexão pike",
+  "aliases": [],
+  "imagens": [],
+  "passos": [
+   "Comece como na flexão e suba o quadril, formando um V invertido.",
+   "Dobre os cotovelos e leve o topo da cabeça em direção ao chão, entre as mãos.",
+   "Empurre de volta até estender os braços."
+  ],
+  "atencao": "Quanto mais perto os pés estiverem das mãos, mais o ombro trabalha."
+ },
+ {
+  "id": "mergulho_cadeira",
+  "nome": "Mergulho na cadeira",
+  "aliases": [],
+  "imagens": [
+   "mergulho_cadeira_0.webp",
+   "mergulho_cadeira_1.webp"
+  ],
+  "passos": [
+   "Sente na beira de uma cadeira firme, mãos ao lado do quadril.",
+   "Tire o quadril da cadeira e desça dobrando os cotovelos até uns 90 graus.",
+   "Empurre de volta estendendo os braços."
+  ],
+  "atencao": "Use uma cadeira encostada na parede. Se o ombro doer, desça menos."
+ },
+ {
+  "id": "agachamento",
+  "nome": "Agachamento livre",
+  "aliases": [],
+  "imagens": [
+   "agachamento_0.webp",
+   "agachamento_1.webp"
+  ],
+  "passos": [
+   "Pés na largura dos ombros, pontas levemente para fora.",
+   "Leve o quadril para trás e para baixo como se fosse sentar, peito aberto.",
+   "Desça até as coxas ficarem paralelas ao chão e suba empurrando o chão."
+  ],
+  "atencao": "Joelhos seguem a direção dos pés e o calcanhar não sai do chão."
+ },
+ {
+  "id": "agachamento_salto",
+  "nome": "Agachamento com salto",
+  "aliases": [],
+  "imagens": [
+   "agachamento_salto_0.webp",
+   "agachamento_salto_1.webp"
+  ],
+  "passos": [
+   "Faça um agachamento.",
+   "Suba explodindo e salte.",
+   "Aterrisse macio, já descendo para o próximo."
+  ],
+  "atencao": "Exercício de impacto. Aterrisse com os joelhos levemente dobrados."
+ },
+ {
+  "id": "afundo",
+  "nome": "Afundo",
+  "aliases": [],
+  "imagens": [
+   "afundo_0.webp",
+   "afundo_1.webp"
+  ],
+  "passos": [
+   "Em pé, dê um passo largo à frente.",
+   "Desça até o joelho de trás quase encostar no chão.",
+   "Empurre com a perna da frente e volte."
+  ],
+  "atencao": "Tronco reto e joelho da frente alinhado com o pé."
+ },
+ {
+  "id": "agachamento_bulgaro",
+  "nome": "Agachamento búlgaro",
+  "aliases": [
+   "custom_agachamento_bulgaro"
+  ],
+  "imagens": [
+   "agachamento_bulgaro_0.webp",
+   "agachamento_bulgaro_1.webp"
+  ],
+  "passos": [
+   "De costas para o sofá, apoie o peito do pé de trás nele.",
+   "Pé da frente bem à frente do corpo.",
+   "Desça até a coxa da frente ficar paralela ao chão e suba."
+  ],
+  "atencao": "O peso fica na perna da frente. Se perder o equilíbrio, segure numa parede."
+ },
+ {
+  "id": "ponte",
+  "nome": "Ponte de glúteo",
+  "aliases": [],
+  "imagens": [
+   "ponte_0.webp",
+   "ponte_1.webp"
+  ],
+  "passos": [
+   "Deitado de costas, joelhos dobrados, pés no chão.",
+   "Suba o quadril apertando o glúteo até alinhar joelhos, quadril e ombros.",
+   "Segure 1 segundo e desça devagar."
+  ],
+  "atencao": "Empurre com os calcanhares e não arqueie a lombar."
+ },
+ {
+  "id": "ponte_unilateral",
+  "nome": "Ponte de glúteo unilateral",
+  "aliases": [
+   "custom_ponte_de_gluteo_unilateral"
+  ],
+  "imagens": [
+   "ponte_unilateral_0.webp",
+   "ponte_unilateral_1.webp"
+  ],
+  "passos": [
+   "Deitado de costas, um pé no chão e a outra perna estendida no ar.",
+   "Suba o quadril empurrando com o calcanhar do pé apoiado.",
+   "Segure 1 segundo e desça. Troque de perna."
+  ],
+  "atencao": "O quadril sobe reto, sem girar para o lado da perna no ar."
+ },
+ {
+  "id": "panturrilha",
+  "nome": "Elevação de panturrilha",
+  "aliases": [],
+  "imagens": [
+   "panturrilha_0.webp",
+   "panturrilha_1.webp"
+  ],
+  "passos": [
+   "Em pé, de preferência na beira de um degrau.",
+   "Suba na ponta dos pés o mais alto que conseguir.",
+   "Desça devagar até o calcanhar passar da linha do degrau."
+  ],
+  "atencao": "Segure numa parede para equilibrar. Dá para fazer com uma perna de cada vez."
+ },
+ {
+  "id": "prancha",
+  "nome": "Prancha",
+  "aliases": [],
+  "imagens": [
+   "prancha_0.webp",
+   "prancha_1.webp"
+  ],
+  "passos": [
+   "Antebraços no chão, cotovelos embaixo dos ombros.",
+   "Corpo reto da cabeça aos calcanhares, abdômen e glúteo contraídos.",
+   "Segure o tempo pedido respirando normalmente."
+  ],
+  "atencao": "Quadril nem caído nem empinado."
+ },
+ {
+  "id": "prancha_lateral",
+  "nome": "Prancha lateral",
+  "aliases": [
+   "custom_prancha_lateral"
+  ],
+  "imagens": [
+   "prancha_lateral_0.webp",
+   "prancha_lateral_1.webp"
+  ],
+  "passos": [
+   "Deitado de lado, apoie o antebraço com o cotovelo embaixo do ombro.",
+   "Suba o quadril até o corpo ficar reto.",
+   "Segure e depois troque de lado."
+  ],
+  "atencao": "Se ficar difícil, apoie o joelho de baixo no chão."
+ },
+ {
+  "id": "abdominal",
+  "nome": "Abdominal",
+  "aliases": [],
+  "imagens": [
+   "abdominal_0.webp",
+   "abdominal_1.webp"
+  ],
+  "passos": [
+   "Deitado de costas, joelhos dobrados, mãos ao lado da cabeça.",
+   "Tire os ombros do chão contraindo o abdômen.",
+   "Desça devagar."
+  ],
+  "atencao": "Não puxe a cabeça com as mãos. O queixo fica longe do peito."
+ },
+ {
+  "id": "abdominal_completo",
+  "nome": "Abdominal completo",
+  "aliases": [],
+  "imagens": [
+   "abdominal_completo_0.webp",
+   "abdominal_completo_1.webp"
+  ],
+  "passos": [
+   "Deitado, joelhos dobrados, pés presos embaixo de um móvel.",
+   "Suba o tronco inteiro até sentar.",
+   "Desça devagar até as costas tocarem o chão."
+  ],
+  "atencao": "Se a lombar incomodar, troque pelo abdominal curto."
+ },
+ {
+  "id": "elevacao_pernas_deitado",
+  "nome": "Elevação de pernas deitado",
+  "aliases": [
+   "custom_elevacao_de_pernas_deitado"
+  ],
+  "imagens": [
+   "elevacao_pernas_deitado_0.webp",
+   "elevacao_pernas_deitado_1.webp"
+  ],
+  "passos": [
+   "Deitado de costas, mãos embaixo do quadril, pernas estendidas.",
+   "Suba as pernas até ficarem verticais.",
+   "Desça devagar sem encostar no chão."
+  ],
+  "atencao": "Mantenha a lombar colada no chão. Se ela descolar, dobre um pouco os joelhos."
+ },
+ {
+  "id": "flutter",
+  "nome": "Tesoura (flutter kick)",
+  "aliases": [],
+  "imagens": [
+   "flutter_0.webp",
+   "flutter_1.webp"
+  ],
+  "passos": [
+   "Deitado, pernas estendidas um pouco acima do chão.",
+   "Alterne subindo e descendo as pernas em movimentos curtos e rápidos.",
+   "Continue pelo tempo pedido."
+  ],
+  "atencao": "Lombar colada no chão."
+ },
+ {
+  "id": "hollow",
+  "nome": "Hollow hold",
+  "aliases": [
+   "custom_hollow_hold"
+  ],
+  "imagens": [],
+  "passos": [
+   "Deitado de costas, braços estendidos acima da cabeça.",
+   "Tire ombros e pernas do chão, formando uma banana.",
+   "Segure com a lombar colada no chão."
+  ],
+  "atencao": "Se a lombar descolar, dobre os joelhos ou suba mais as pernas."
+ },
+ {
+  "id": "superman",
+  "nome": "Superman",
+  "aliases": [],
+  "imagens": [
+   "superman_0.webp",
+   "superman_1.webp"
+  ],
+  "passos": [
+   "Deitado de bruços, braços estendidos à frente.",
+   "Tire braços, peito e pernas do chão ao mesmo tempo.",
+   "Segure 2 segundos e desça devagar."
+  ],
+  "atencao": "Olhe para o chão para não forçar o pescoço."
+ },
+ {
+  "id": "ytw",
+  "nome": "Y-T-W no chão",
+  "aliases": [
+   "custom_y_t_w_no_chao"
+  ],
+  "imagens": [],
+  "passos": [
+   "Deitado de bruços, testa perto do chão.",
+   "Erga os braços formando um Y, desça. Depois um T, desça. Depois um W, desça.",
+   "Cada letra conta uma repetição."
+  ],
+  "atencao": "Movimento lento, apertando as escápulas. Não precisa subir muito."
+ },
+ {
+  "id": "escalador",
+  "nome": "Escalador",
+  "aliases": [
+   "custom_escalador"
+  ],
+  "imagens": [
+   "escalador_0.webp",
+   "escalador_1.webp"
+  ],
+  "passos": [
+   "Posição de flexão, braços estendidos.",
+   "Leve um joelho ao peito e volte, alternando as pernas rápido.",
+   "Continue pelo tempo pedido."
+  ],
+  "atencao": "Quadril baixo e ombros em cima das mãos."
+ },
+ {
+  "id": "burpee",
+  "nome": "Burpee",
+  "aliases": [],
+  "imagens": [],
+  "passos": [
+   "Em pé, agache e apoie as mãos no chão.",
+   "Jogue os pés para trás até a posição de flexão.",
+   "Volte os pés para perto das mãos e suba saltando."
+  ],
+  "atencao": "Exercício de impacto. Para facilitar, tire o salto ou dê os passos para trás um pé de cada vez."
+ },
+ {
+  "id": "polichinelo",
+  "nome": "Polichinelo",
+  "aliases": [],
+  "imagens": [],
+  "passos": [
+   "Em pé, pés juntos e braços ao lado do corpo.",
+   "Salte abrindo as pernas e levando os braços acima da cabeça.",
+   "Salte de volta à posição inicial."
+  ],
+  "atencao": "Aterrisse na ponta dos pés, de forma macia."
+ },
+ {
+  "id": "remada_invertida",
+  "nome": "Remada invertida na mesa",
+  "aliases": [
+   "custom_remada_invertida_na_mesa"
+  ],
+  "imagens": [
+   "remada_invertida_0.webp",
+   "remada_invertida_1.webp"
+  ],
+  "passos": [
+   "Deite embaixo de uma mesa firme e segure a borda com as mãos na largura dos ombros.",
+   "Corpo reto, calcanhares no chão.",
+   "Puxe o peito até a mesa apertando as escápulas e desça devagar."
+  ],
+  "atencao": "Teste antes se a mesa aguenta seu peso sem tombar. Joelhos dobrados deixam mais fácil."
+ },
+ {
+  "id": "coice_gluteo",
+  "nome": "Coice de glúteo",
+  "aliases": [],
+  "imagens": [
+   "coice_gluteo_0.webp",
+   "coice_gluteo_1.webp"
+  ],
+  "passos": [
+   "Em quatro apoios, mãos embaixo dos ombros.",
+   "Leve uma perna para trás e para cima, joelho dobrado, apertando o glúteo.",
+   "Desça e repita. Troque de lado."
+  ],
+  "atencao": "Não arqueie a lombar ao subir a perna."
+ },
+ {
+  "id": "cadeirinha",
+  "nome": "Cadeirinha na parede",
+  "aliases": [
+   "custom_cadeirinha_na_parede"
+  ],
+  "imagens": [],
+  "passos": [
+   "Costas apoiadas na parede.",
+   "Desça até os joelhos ficarem a 90 graus, como sentado numa cadeira.",
+   "Segure o tempo pedido."
+  ],
+  "atencao": "Joelhos em cima dos tornozelos, não à frente."
+ },
+ {
+  "id": "corrida",
+  "nome": "Corrida",
+  "aliases": [],
+  "imagens": [
+   "corrida_0.webp",
+   "corrida_1.webp"
+  ],
+  "passos": [
+   "Comece andando por 3 a 5 minutos.",
+   "Corra num ritmo em que ainda dá para falar frases curtas.",
+   "Termine andando por alguns minutos."
+  ],
+  "atencao": "Passos curtos, pisando embaixo do corpo."
+ },
+ {
+  "id": "caminhada",
+  "nome": "Caminhada rápida",
+  "aliases": [],
+  "imagens": [],
+  "passos": [
+   "Ande num ritmo acelerado, balançando os braços.",
+   "Respiração mais forte, mas ainda dá para conversar.",
+   "Mantenha pelo tempo pedido."
+  ],
+  "atencao": "Um tênis confortável faz diferença."
+ },
+ {
+  "id": "bicicleta",
+  "nome": "Bicicleta ergométrica",
+  "aliases": [],
+  "imagens": [
+   "bicicleta_0.webp",
+   "bicicleta_1.webp"
+  ],
+  "passos": [
+   "Ajuste o banco: com o pedal embaixo, o joelho fica quase esticado.",
+   "Pedale com o tronco firme, sem balançar.",
+   "Siga a intensidade pedida (leve, moderado ou intervalado)."
+  ],
+  "atencao": "Leve: dá para conversar. Moderado: frases curtas. Forte: quase sem conseguir falar."
+ },
+ {
+  "id": "alongamento",
+  "nome": "Alongamento completo",
+  "aliases": [],
+  "imagens": [
+   "alongamento_0.webp",
+   "alongamento_1.webp"
+  ],
+  "passos": [
+   "Faça cada alongamento por 20 a 30 segundos, sem balançar.",
+   "Passe por peito, costas, ombros, quadril, posterior da coxa, quadríceps e panturrilha.",
+   "Respire fundo e relaxe em cada posição."
+  ],
+  "atencao": "Alongar deve dar tensão, não dor."
+ },
+ {
+  "id": "mobilidade_quadril",
+  "nome": "Mobilidade de quadril",
+  "aliases": [],
+  "imagens": [],
+  "passos": [
+   "Em quatro apoios, faça círculos com cada joelho, 10 para cada lado.",
+   "Depois, em pé, faça círculos grandes com o quadril.",
+   "Termine com 10 agachamentos lentos e profundos."
+  ],
+  "atencao": "Movimentos controlados, sem pressa."
+ },
+ {
+  "id": "postura_crianca",
+  "nome": "Postura da criança",
+  "aliases": [],
+  "imagens": [
+   "postura_crianca_0.webp",
+   "postura_crianca_1.webp"
+  ],
+  "passos": [
+   "Ajoelhado, sente sobre os calcanhares.",
+   "Leve o tronco à frente e estique os braços no chão.",
+   "Respire fundo e relaxe as costas."
+  ],
+  "atencao": "Bom para soltar as costas no fim do treino."
+ },
+ {
+  "id": "alongamento_posterior",
+  "nome": "Alongamento de posterior",
+  "aliases": [],
+  "imagens": [
+   "alongamento_posterior_0.webp",
+   "alongamento_posterior_1.webp"
+  ],
+  "passos": [
+   "Sentado, uma perna estendida e a outra dobrada.",
+   "Incline o tronco à frente em direção ao pé da perna estendida.",
+   "Segure 30 segundos e troque."
+  ],
+  "atencao": "Coluna reta. Incline a partir do quadril."
+ },
+ {
+  "id": "alongamento_quadriceps",
+  "nome": "Alongamento de quadríceps",
+  "aliases": [],
+  "imagens": [
+   "alongamento_quadriceps_0.webp",
+   "alongamento_quadriceps_1.webp"
+  ],
+  "passos": [
+   "Em pé, segure o pé e leve o calcanhar ao glúteo.",
+   "Joelhos juntos e quadril encaixado.",
+   "Segure 30 segundos e troque."
+  ],
+  "atencao": "Apoie a mão numa parede para o equilíbrio."
+ },
+ {
+  "id": "gato",
+  "nome": "Gato e vaca",
+  "aliases": [],
+  "imagens": [
+   "gato_0.webp",
+   "gato_1.webp"
+  ],
+  "passos": [
+   "Em quatro apoios.",
+   "Arredonde as costas olhando para o umbigo.",
+   "Depois afunde a coluna olhando para frente. Alterne devagar."
+  ],
+  "atencao": "Siga a respiração: solte o ar ao arredondar."
+ },
+ {
+  "id": "barra",
+  "nome": "Barra fixa",
+  "aliases": [],
+  "imagens": [
+   "barra_0.webp",
+   "barra_1.webp"
+  ],
+  "passos": [
+   "Segure a barra com as palmas para frente, um pouco mais abertas que os ombros.",
+   "Puxe até o queixo passar da barra.",
+   "Desça devagar até estender os braços."
+  ],
+  "atencao": "Se ainda não sobe, pule até o alto e desça bem devagar (só a descida)."
+ },
+ {
+  "id": "barra_supinada",
+  "nome": "Barra supinada",
+  "aliases": [],
+  "imagens": [
+   "barra_supinada_0.webp",
+   "barra_supinada_1.webp"
+  ],
+  "passos": [
+   "Segure a barra com as palmas viradas para você, na largura dos ombros.",
+   "Puxe até o queixo passar da barra.",
+   "Desça devagar."
+  ],
+  "atencao": "Trabalha mais o bíceps que a barra pronada."
+ },
+ {
+  "id": "elevacao_pernas",
+  "nome": "Elevação de pernas na barra",
+  "aliases": [],
+  "imagens": [
+   "elevacao_pernas_0.webp",
+   "elevacao_pernas_1.webp"
+  ],
+  "passos": [
+   "Pendurado na barra, braços estendidos.",
+   "Suba as pernas até a altura do quadril, ou os joelhos até o peito.",
+   "Desça devagar sem balançar."
+  ],
+  "atencao": "Não use embalo."
+ },
+ {
+  "id": "rosca",
+  "nome": "Rosca direta",
+  "aliases": [],
+  "imagens": [
+   "rosca_0.webp",
+   "rosca_1.webp"
+  ],
+  "passos": [
+   "Em pé, um halter em cada mão, palmas para frente.",
+   "Dobre os cotovelos subindo os halteres até os ombros.",
+   "Desça devagar."
+  ],
+  "atencao": "Cotovelos parados ao lado do corpo, sem balançar o tronco."
+ },
+ {
+  "id": "remada_halter",
+  "nome": "Remada unilateral",
+  "aliases": [],
+  "imagens": [
+   "remada_halter_0.webp",
+   "remada_halter_1.webp"
+  ],
+  "passos": [
+   "Apoie um joelho e uma mão num banco, costas retas.",
+   "Com a outra mão, puxe o halter até a cintura.",
+   "Desça devagar e troque de lado."
+  ],
+  "atencao": "Puxe com as costas, levando o cotovelo para trás."
+ },
+ {
+  "id": "desenvolvimento_halter",
+  "nome": "Desenvolvimento com halteres",
+  "aliases": [],
+  "imagens": [
+   "desenvolvimento_halter_0.webp",
+   "desenvolvimento_halter_1.webp"
+  ],
+  "passos": [
+   "Sentado ou em pé, halteres na altura dos ombros.",
+   "Empurre para cima até estender os braços.",
+   "Desça até a altura das orelhas."
+  ],
+  "atencao": "Abdômen firme para não arquear a lombar."
+ },
+ {
+  "id": "stiff",
+  "nome": "Stiff",
+  "aliases": [],
+  "imagens": [
+   "stiff_0.webp",
+   "stiff_1.webp"
+  ],
+  "passos": [
+   "Em pé com o peso na frente das coxas, joelhos levemente dobrados.",
+   "Leve o quadril para trás descendo o peso rente às pernas.",
+   "Desça até sentir o posterior da coxa e suba."
+  ],
+  "atencao": "Coluna sempre reta. Pare antes de arredondar as costas."
+ },
+ {
+  "id": "encolhimento",
+  "nome": "Encolhimento",
+  "aliases": [],
+  "imagens": [
+   "encolhimento_0.webp",
+   "encolhimento_1.webp"
+  ],
+  "passos": [
+   "Em pé, um halter em cada mão.",
+   "Suba os ombros em direção às orelhas.",
+   "Segure 1 segundo e desça."
+  ],
+  "atencao": "Não gire os ombros, só suba e desça."
+ },
+ {
+  "id": "goblet",
+  "nome": "Agachamento goblet",
+  "aliases": [],
+  "imagens": [
+   "goblet_0.webp",
+   "goblet_1.webp"
+  ],
+  "passos": [
+   "Segure um halter ou kettlebell na frente do peito.",
+   "Agache até as coxas passarem da paralela.",
+   "Suba empurrando o chão."
+  ],
+  "atencao": "Cotovelos por dentro dos joelhos no fundo."
+ },
+ {
+  "id": "supino_halter",
+  "nome": "Supino com halteres",
+  "aliases": [],
+  "imagens": [
+   "supino_halter_0.webp",
+   "supino_halter_1.webp"
+  ],
+  "passos": [
+   "Deitado num banco, halteres acima do peito.",
+   "Desça abrindo os cotovelos até os halteres ficarem ao lado do peito.",
+   "Empurre de volta."
+  ],
+  "atencao": "Pés firmes no chão e escápulas encaixadas."
+ },
+ {
+  "id": "swing",
+  "nome": "Kettlebell swing",
+  "aliases": [],
+  "imagens": [
+   "swing_0.webp",
+   "swing_1.webp"
+  ],
+  "passos": [
+   "Pés afastados, kettlebell entre as pernas.",
+   "Leve o quadril para trás e projete o quadril à frente com força.",
+   "O peso sobe até a altura do peito pelo impulso do quadril."
+  ],
+  "atencao": "A força vem do quadril, não dos braços. Costas retas."
+ },
+ {
+  "id": "face_pull",
+  "nome": "Face pull",
+  "aliases": [],
+  "imagens": [
+   "face_pull_0.webp",
+   "face_pull_1.webp"
+  ],
+  "passos": [
+   "Elástico ou polia na altura do rosto.",
+   "Puxe em direção ao rosto abrindo os cotovelos.",
+   "Aperte as escápulas e volte devagar."
+  ],
+  "atencao": "Movimento leve e controlado."
+ },
+ {
+  "id": "remada_elastico",
+  "nome": "Remada com elástico",
+  "aliases": [],
+  "imagens": [],
+  "passos": [
+   "Prenda o elástico num ponto firme na altura do peito.",
+   "Puxe as pontas até a cintura apertando as escápulas.",
+   "Volte devagar."
+  ],
+  "atencao": "Tronco parado, sem jogar o corpo para trás."
+ },
+ {
+  "id": "pular_corda",
+  "nome": "Pular corda",
+  "aliases": [],
+  "imagens": [
+   "pular_corda_0.webp",
+   "pular_corda_1.webp"
+  ],
+  "passos": [
+   "Cotovelos perto do corpo, gire a corda com os punhos.",
+   "Saltos baixos, na ponta dos pés.",
+   "Mantenha um ritmo constante."
+  ],
+  "atencao": "Exercício de impacto. Comece com séries curtas."
+ },
+ {
+  "id": "supino",
+  "nome": "Supino reto",
+  "aliases": [],
+  "imagens": [
+   "supino_0.webp",
+   "supino_1.webp"
+  ],
+  "passos": [
+   "Deitado no banco, olhos embaixo da barra.",
+   "Desça a barra até o meio do peito.",
+   "Empurre de volta."
+  ],
+  "atencao": "Use alguém de apoio (spotter) quando a carga for alta."
+ },
+ {
+  "id": "agachamento_barra",
+  "nome": "Agachamento com barra",
+  "aliases": [],
+  "imagens": [
+   "agachamento_barra_0.webp",
+   "agachamento_barra_1.webp"
+  ],
+  "passos": [
+   "Barra apoiada no trapézio, pés na largura dos ombros.",
+   "Desça com o peito aberto até a paralela.",
+   "Suba empurrando o chão."
+  ],
+  "atencao": "Comece leve para aprender o movimento."
+ },
+ {
+  "id": "terra",
+  "nome": "Levantamento terra",
+  "aliases": [],
+  "imagens": [
+   "terra_0.webp",
+   "terra_1.webp"
+  ],
+  "passos": [
+   "Barra sobre o meio do pé, segure fora das pernas.",
+   "Costas retas, empurre o chão e suba estendendo quadril e joelhos juntos.",
+   "Desça a barra rente às pernas."
+  ],
+  "atencao": "Nunca arredonde a lombar. Aprenda com carga leve."
+ },
+ {
+  "id": "remada_curvada",
+  "nome": "Remada curvada",
+  "aliases": [],
+  "imagens": [
+   "remada_curvada_0.webp",
+   "remada_curvada_1.webp"
+  ],
+  "passos": [
+   "Tronco inclinado à frente, costas retas, barra pendurada.",
+   "Puxe a barra até a parte de baixo do peito.",
+   "Desça devagar."
+  ],
+  "atencao": "Não use embalo do tronco."
+ },
+ {
+  "id": "desenvolvimento_barra",
+  "nome": "Desenvolvimento militar",
+  "aliases": [],
+  "imagens": [
+   "desenvolvimento_barra_0.webp",
+   "desenvolvimento_barra_1.webp"
+  ],
+  "passos": [
+   "Em pé, barra na altura dos ombros.",
+   "Empurre para cima até estender os braços.",
+   "Desça até o queixo."
+  ],
+  "atencao": "Glúteo e abdômen contraídos."
+ },
+ {
+  "id": "leg_press",
+  "nome": "Leg press",
+  "aliases": [],
+  "imagens": [
+   "leg_press_0.webp",
+   "leg_press_1.webp"
+  ],
+  "passos": [
+   "Costas e quadril colados no encosto, pés na largura dos ombros.",
+   "Desça até os joelhos chegarem a 90 graus.",
+   "Empurre sem travar os joelhos no final."
+  ],
+  "atencao": "O quadril não pode descolar do banco."
+ },
+ {
+  "id": "mesa_flexora",
+  "nome": "Mesa flexora",
+  "aliases": [],
+  "imagens": [
+   "mesa_flexora_0.webp",
+   "mesa_flexora_1.webp"
+  ],
+  "passos": [
+   "Deitado de bruços, rolo atrás dos tornozelos.",
+   "Dobre os joelhos trazendo o rolo em direção ao glúteo.",
+   "Desça devagar."
+  ],
+  "atencao": "Quadril colado no banco."
+ },
+ {
+  "id": "panturrilha_maquina",
+  "nome": "Panturrilha na máquina",
+  "aliases": [],
+  "imagens": [
+   "panturrilha_maquina_0.webp",
+   "panturrilha_maquina_1.webp"
+  ],
+  "passos": [
+   "Ajuste a máquina com a ponta dos pés na plataforma.",
+   "Suba o calcanhar o mais alto possível.",
+   "Desça devagar até alongar."
+  ],
+  "atencao": "Amplitude completa vale mais que carga."
+ },
+ {
+  "id": "puxada",
+  "nome": "Puxada na polia",
+  "aliases": [],
+  "imagens": [
+   "puxada_0.webp",
+   "puxada_1.webp"
+  ],
+  "passos": [
+   "Sentado, segure a barra aberta.",
+   "Puxe até a parte de cima do peito, peito aberto.",
+   "Volte devagar."
+  ],
+  "atencao": "Não jogue o tronco para trás."
+ },
+ {
+  "id": "triceps_polia",
+  "nome": "Tríceps na polia",
+  "aliases": [],
+  "imagens": [
+   "triceps_polia_0.webp",
+   "triceps_polia_1.webp"
+  ],
+  "passos": [
+   "Em pé de frente para a polia, cotovelos colados ao corpo.",
+   "Estenda os braços empurrando a barra para baixo.",
+   "Volte devagar até a altura do peito."
+  ],
+  "atencao": "Só o antebraço se mexe."
+ },
+ {
+  "id": "esteira",
+  "nome": "Esteira",
+  "aliases": [],
+  "imagens": [
+   "esteira_0.webp",
+   "esteira_1.webp"
+  ],
+  "passos": [
+   "Comece caminhando 3 minutos.",
+   "Aumente para o ritmo pedido (caminhada rápida ou corrida).",
+   "Termine caminhando."
+  ],
+  "atencao": "Não se segure nas barras laterais."
+ }
+]

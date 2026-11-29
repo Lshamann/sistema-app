@@ -1,4 +1,4 @@
-# Sistema — app de treino estilo Solo Leveling
+# Arise — app de treino estilo Solo Leveling
 
 App Android em Kotlin + Jetpack Compose. Treinar dá XP, sobe de nível e melhora os atributos
 (Força, Energia, Agilidade, Vitalidade). Lê o Samsung Health e o Google pelo **Health Connect**.
@@ -12,6 +12,8 @@ App Android em Kotlin + Jetpack Compose. Treinar dá XP, sobe de nível e melhor
    - Se o Studio sugerir atualizar o Android Gradle Plugin ou alguma biblioteca, pode aceitar.
 3. Ligue o celular com a **depuração USB** ativa (ou use um emulador com Android 14+).
 4. Clique em ▶ *Run*.
+
+Sem computador: o GitHub Actions compila a cada envio e publica o APK em *Releases* (veja `.github/workflows/gerar-apk.yml`).
 
 ## Samsung Health e Google
 

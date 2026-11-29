@@ -76,6 +76,7 @@ fun MissaoTela(vm: AppViewModel) {
                     Text(if (ex.unidade == Unidade.MIN) "Energia · cardio" else "Força · pode dividir em séries", color = Cores.apagado, fontSize = 12.sp)
                 }
                 Text("$alvo ${ex.unidade.sufixo}", style = Numero, fontSize = 16.sp, color = if (feito) Cores.apagado else Cores.texto)
+                BotaoTutorial(item, ex.nome, ex.dica)
             }
         }
 

@@ -59,6 +59,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.0")
     implementation("androidx.webkit:webkit:1.13.0")
+    implementation("androidx.work:work-runtime-ktx:2.10.1")
 
     // Health Connect: lê Samsung Health, Google Fit, Strava e outros apps que sincronizam com ele
     implementation("androidx.health.connect:connect-client:1.1.0")

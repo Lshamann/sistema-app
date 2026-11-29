@@ -3,6 +3,7 @@
 
     <!-- O corpo 3D carrega o three.js de uma CDN -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Health Connect: o que o Sistema lê e grava -->
     <uses-permission android:name="android.permission.health.READ_STEPS" />
@@ -16,6 +17,8 @@
 
     <application
         android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.Sistema">

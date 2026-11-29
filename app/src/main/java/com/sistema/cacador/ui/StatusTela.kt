@@ -1,6 +1,12 @@
 package com.sistema.cacador.ui
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import kotlin.math.roundToInt
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.border
@@ -135,6 +141,8 @@ fun StatusTela(vm: AppViewModel) {
             }
         }
 
+        item { LembreteCartao(vm) }
+
         item { Rotulo("Registro do Sistema") }
         items(e.mensagens.take(12)) { m ->
             Text(m.texto, color = if (m.texto.startsWith("[LEVEL UP]") || m.texto.startsWith("[PROMOÇÃO]")) Cores.destaque else Cores.texto, fontSize = 13.sp)
@@ -143,6 +151,37 @@ fun StatusTela(vm: AppViewModel) {
         item {
             Spacer(Modifier.height(8.dp))
             BotaoSistema("Refazer cadastro e plano", Modifier.fillMaxWidth(), primario = false) { vm.refazerCadastro() }
+        }
+    }
+}
+
+@Composable
+private fun LembreteCartao(vm: AppViewModel) {
+    val e by vm.estado.collectAsState()
+    val contexto = LocalContext.current
+    val pedirNotificacao = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        vm.configurarLembrete(ok, e.lembreteHora)
+    }
+    var hora by remember(e.lembreteHora) { mutableFloatStateOf(e.lembreteHora.toFloat()) }
+    Janela("Lembrete da missão") {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Avisar se a missão diária não estiver feita", color = Cores.texto, fontSize = 14.sp)
+                Text(if (e.lembreteAtivo) "Todo dia às ${hora.roundToInt()}h" else "Desligado", color = Cores.apagado, fontSize = 12.sp)
+            }
+            Switch(checked = e.lembreteAtivo, onCheckedChange = { ligar ->
+                val precisaPermissao = Build.VERSION.SDK_INT >= 33 &&
+                    ContextCompat.checkSelfPermission(contexto, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                if (ligar && precisaPermissao) pedirNotificacao.launch(Manifest.permission.POST_NOTIFICATIONS)
+                else vm.configurarLembrete(ligar, e.lembreteHora)
+            })
+        }
+        if (e.lembreteAtivo) {
+            Slider(
+                value = hora, onValueChange = { hora = it },
+                onValueChangeFinished = { vm.configurarLembrete(true, hora.roundToInt()) },
+                valueRange = 6f..22f, steps = 15
+            )
         }
     }
 }

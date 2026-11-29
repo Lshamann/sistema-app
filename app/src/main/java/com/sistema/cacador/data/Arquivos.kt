@@ -29,7 +29,9 @@ data class ItemArquivo(
     /** texto livre, ex.: "40 kg", "elástico forte", "RPE 8" */
     val carga: String? = null,
     val descansoSeg: Int? = null,
-    val dica: String? = null
+    val dica: String? = null,
+    /** id de um tutorial do app (lista no guia do formato) */
+    val tutorial: String? = null
 )
 
 @Serializable
@@ -109,6 +111,7 @@ data class RelatorioArquivo(
     val planoAtual: PlanoArquivo? = null,
     val exerciciosDaBiblioteca: List<String>,
     val musculosValidos: List<String>,
+    val tutoriaisDisponiveis: List<String> = emptyList(),
     val comoResponder: String
 )
 
@@ -122,7 +125,7 @@ object Arquivos {
         "Para o Claude: analise este relatório e responda com um JSON no formato \"sistema-plano\" versão 1: " +
             "{formato, versao, autor, criadoEm, validoAte, notas, missao: [item], treinos: [{nome, foco, rank, dia, notas, itens: [item]}]}. " +
             "Cada item: {exercicio (id da lista exerciciosDaBiblioteca) OU nome + tipo (forca|cardio|mobilidade) + musculos (nomes de musculosValidos, peso 0 a 1), " +
-            "unidade (reps|s|min), series, alvo, carga, descansoSeg, dica}. Até 7 treinos, até 15 itens cada. " +
+            "unidade (reps|s|min), series, alvo, carga, descansoSeg, dica, tutorial (id da lista tutoriaisDisponiveis, opcional)}. Até 7 treinos, até 15 itens cada. " +
             "A missão diária tem 3 a 5 itens curtos. O jogador importa o JSON no app em Dungeons › Receber plano."
 
     // ---------------- ler plano ----------------
@@ -170,7 +173,8 @@ object Arquivos {
                 unidade = unidade(a.unidade),
                 dica = a.dica?.takeIf { it.isNotBlank() },
                 carga = a.carga?.takeIf { it.isNotBlank() },
-                descansoSeg = a.descansoSeg?.coerceIn(0, 600)
+                descansoSeg = a.descansoSeg?.coerceIn(0, 600),
+                tutorial = a.tutorial?.trim()?.takeIf { it.isNotEmpty() }
             )
         }
 
@@ -253,13 +257,14 @@ object Arquivos {
             alvo = i.alvo,
             carga = i.carga,
             descansoSeg = i.descansoSeg,
-            dica = i.dica
+            dica = i.dica,
+            tutorial = i.tutorial
         )
     }
 
     fun planoJson(p: Plano): String = escritor.encodeToString(paraArquivo(p))
 
-    fun relatorio(e: Estado, comentario: String, saudeConectada: Boolean): String {
+    fun relatorio(e: Estado, comentario: String, saudeConectada: Boolean, tutoriais: List<String> = emptyList()): String {
         val perfil = e.perfil ?: error("Sem perfil")
         val hoje = LocalDate.now()
         val limite30 = hoje.minusDays(30).toString()
@@ -291,6 +296,7 @@ object Arquivos {
             planoAtual = e.plano?.let { paraArquivo(it) },
             exerciciosDaBiblioteca = GeradorPlano.disponiveis(perfil).map { "${it.id}: ${it.nome} (${it.tipo.name.lowercase()}, ${it.unidade.sufixo})" },
             musculosValidos = MUSCULOS,
+            tutoriaisDisponiveis = tutoriais,
             comoResponder = COMO_RESPONDER
         )
         return escritor.encodeToString(rel)
