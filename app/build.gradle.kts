@@ -1,4 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.io.InputStream
+import java.io.OutputStream
+import java.net.URI
 
 plugins {
     id("com.android.application")
@@ -71,8 +74,10 @@ val baixarThree by tasks.registering {
     onlyIf { !destino.exists() }
     doLast {
         destino.parentFile.mkdirs()
-        val url = java.net.URI("https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js").toURL()
-        url.openStream().use { entrada -> destino.outputStream().use { saida -> entrada.copyTo(saida) } }
+        val url = URI("https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js").toURL()
+        url.openStream().use { entrada: InputStream ->
+            destino.outputStream().use { saida: OutputStream -> entrada.copyTo(saida) }
+        }
         logger.lifecycle("three.js salvo em ${destino.path}")
     }
 }
