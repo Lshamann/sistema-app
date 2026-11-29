@@ -1,16 +1,16 @@
 # Formato do plano do Sistema
 
-O app **Sistema** (treino estilo Solo Leveling, Android) não tem IA própria. Quem monta os planos é o Claude, neste projeto.
+O app **Arise** (treino estilo Solo Leveling, Android; o "Sistema" é o narrador dentro do jogo) não tem IA própria. Quem monta os planos é o Claude, neste projeto.
 
 ## Como funciona
 
 1. No app, em **Dungeons › Enviar relatório ao Claude**, o jogador exporta um JSON `"formato": "sistema-relatorio"` e cola ou anexa aqui.
 2. O Claude analisa e responde com um JSON `"formato": "sistema-plano"`.
-3. O jogador importa em **Dungeons › Colar plano / Abrir arquivo**, ou compartilha a resposta do app do Claude direto para o Sistema. O app mostra uma prévia, valida e guarda o plano anterior para poder voltar.
+3. O jogador importa em **Dungeons › Colar plano / Abrir arquivo**, ou compartilha a resposta do app do Claude direto para o Arise. O app mostra uma prévia, valida e guarda o plano anterior para poder voltar.
 
 ## O que vem no relatório
 
-`perfil` (idade, peso, altura, IMC, nível, objetivo, local, equipamentos, dias por semana), `comentarioDoJogador`, `jogador` (nível, rank, atributos, sequência), `missoesConcluidasUltimos30Dias`, `historico` (dungeons do app com exercícios, séries e carga; treinos importados do Samsung Health/Google com minutos), `bosses` (flexões máximas, agachamentos em 1 min, prancha), `cargaMuscularAtual` (% de fadiga estimada por músculo), `saude` (passos por dia, cardio na semana, sono), `planoAtual` e `exerciciosDaBiblioteca` (só os que o equipamento dele permite).
+`perfil` (idade, peso, altura, IMC, nível, objetivo, local, equipamentos, dias por semana), `comentarioDoJogador`, `jogador` (nível, rank, atributos, sequência), `missoesConcluidasUltimos30Dias`, `historico` (dungeons do app com as reps feitas em cada série, a carga usada e o alvo, ex.: "Flexão: 12, 11, 9 reps [alvo 4×12]"; treinos importados do Samsung Health/Google com minutos), `bosses` (flexões máximas, agachamentos em 1 min, prancha), `cargaMuscularAtual` (% de fadiga estimada por músculo), `saude` (passos por dia, cardio na semana, sono), `planoAtual` e `exerciciosDaBiblioteca` (só os que o equipamento dele permite).
 
 ## Formato da resposta (versão 1)
 
@@ -52,7 +52,8 @@ Regras que o app valida:
 - `unidade`: `reps`, `s` ou `min`. Para `min`, use `series: 1`.
 - `series` de 1 a 10, `alvo` de 1 a 1000. Até 7 treinos, até 15 itens por treino, missão com 3 a 5 itens.
 - `rank`: E, D, C, B, A ou S (só visual).
-- `carga` é texto livre ("40 kg", "elástico forte", "RPE 8"). `descansoSeg` de 0 a 600.
+- `carga` é texto livre ("40 kg", "elástico forte", "RPE 8"). `descansoSeg` de 0 a 600: o app conta esse descanso após cada série.
+- `tutorial` (opcional): id da tabela de tutoriais abaixo. Exercícios da biblioteca já acham o tutorial pelo id; use o campo para exercícios personalizados (ex.: `"nome": "Remada invertida na mesa", "tutorial": "remada_invertida"`).
 - Sem `missao`, o app mantém a missão atual.
 - O app aceita a mensagem inteira: ele pega do primeiro `{` ao último `}`. Mande **um único** JSON por resposta.
 
@@ -108,11 +109,37 @@ Peitoral, Ombros, Tríceps, Bíceps, Antebraços, Trapézio, Dorsais, Lombar, Ab
 | `esteira` | Esteira | cardio | min | esteira | Quadríceps, Panturrilhas, Canelas |
 | `bicicleta` | Bicicleta | cardio | min | bicicleta | Quadríceps, Panturrilhas, Glúteos |
 
+## Tutoriais extras (para exercícios personalizados)
+
+O app tem tutorial (passo a passo, e imagens quando indicado) para todos os exercícios da biblioteca e também para estes:
+
+| tutorial | exercício | imagens |
+|---|---|---|
+| `flexao_inclinada` | Flexão inclinada | sim |
+| `flexao_declinada` | Flexão declinada | sim |
+| `agachamento_salto` | Agachamento com salto | sim |
+| `agachamento_bulgaro` | Agachamento búlgaro | sim |
+| `ponte_unilateral` | Ponte de glúteo unilateral | sim |
+| `prancha_lateral` | Prancha lateral | sim |
+| `abdominal_completo` | Abdominal completo | sim |
+| `elevacao_pernas_deitado` | Elevação de pernas deitado | sim |
+| `flutter` | Tesoura (flutter kick) | sim |
+| `hollow` | Hollow hold | não |
+| `ytw` | Y-T-W no chão | não |
+| `escalador` | Escalador | sim |
+| `remada_invertida` | Remada invertida na mesa | sim |
+| `coice_gluteo` | Coice de glúteo | sim |
+| `cadeirinha` | Cadeirinha na parede | não |
+| `postura_crianca` | Postura da criança | sim |
+| `alongamento_posterior` | Alongamento de posterior | sim |
+| `alongamento_quadriceps` | Alongamento de quadríceps | sim |
+| `gato` | Gato e vaca | sim |
+
 ## Como montar um bom plano
 
 - Respeite os dias por semana, o local e os equipamentos do perfil. Prefira ids de `exerciciosDaBiblioteca`.
 - Leia `comentarioDoJogador` primeiro. Dor articular ou lesão: tire o exercício que agrava, reduza volume e recomende procurar um profissional; não prescreva reabilitação.
-- Progressão: se ele completou todas as séries com folga, suba carga ou repetições aos poucos (cerca de 5 a 10%). Se abandonou dungeons ou a carga muscular está alta (acima de 70%) em vários músculos, reduza volume.
+- Progressão: compare as reps feitas com o alvo no `historico`. Se ele completou todas as séries com folga, suba carga ou repetições aos poucos (cerca de 5 a 10%). Se abandonou dungeons ou a carga muscular está alta (acima de 70%) em vários músculos, reduza volume.
 - IMC 30 ou mais, ou idade 55 ou mais: evite impacto (saltos, corrida); use caminhada, bicicleta, elíptico.
 - Use o histórico do Samsung Health/Google para equilibrar cardio e força.
 - A cada 4 a 6 semanas, uma semana mais leve (deload).
