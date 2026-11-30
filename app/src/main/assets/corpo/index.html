@@ -128,9 +128,11 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
     <h2>AÇÕES</h2>
     <div class="acts" id="acts">
       <button class="icon-btn" type="button" data-a="flexionar" disabled><b>›</b> Flexionar</button>
-      <button class="icon-btn" type="button" data-a="conferir" disabled><b>›</b> Conferir bíceps</button>
+      <button class="icon-btn" type="button" data-a="treinar" disabled><b>›</b> Desenvolvimento</button>
+      <button class="icon-btn" type="button" data-a="alongar" disabled><b>›</b> Espreguiçar</button>
       <button class="icon-btn" type="button" data-a="coçar" disabled><b>›</b> Coçar a cabeça</button>
       <button class="icon-btn" type="button" data-a="olhar" disabled><b>›</b> Olhar em volta</button>
+      <button class="icon-btn" type="button" data-a="ombros" disabled><b>›</b> Dar de ombros</button>
     </div>
     <p class="note">Parado, ele faz um destes gestos sozinho de vez em quando.</p>
   </section>
@@ -300,7 +302,6 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
         wp.copy(it.pos); turntable.localToWorld(wp);
         wn.copy(it.nrm).applyQuaternion(turntable.quaternion);
       }
-      }
       toCam.copy(camera.position).sub(wp).normalize();
       var target = showLabels ? Math.max(0, Math.min(1, (wn.dot(toCam) - 0.35) / 0.3)) : 0;
       it.alpha += (target - it.alpha) * Math.min(1, dt * 10);
@@ -401,10 +402,10 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
     breath.value = reduced ? 0 : Math.sin(time * 2 * Math.PI / 4.2);
     if (rig) {
       if (!reduced && !rig.congelado && time > rig.proximo && !(rig.atual && rig.atual.isRunning())) {
-        var lista = ['flexionar', 'conferir', 'coçar', 'olhar'].filter(function (n) { return n !== rig.ultimo; });
+        var lista = GESTOS.filter(function (n) { return n !== rig.ultimo; });
         tocar(lista[Math.floor(Math.random() * lista.length)]);
       }
-      if (!rig.congelado) rig.mixer.update(dt);
+      if (!rig.congelado) { rig.mixer.update(dt); rig.auxiliares(); }
     }
     turntable.position.y = reduced ? 0 : 0.0;
     ring.material.opacity = 0.55 + Math.sin(time * 1.7) * 0.15;
@@ -417,19 +418,19 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
   resize();
   requestAnimationFrame(frame);
 
-  // ---------- the model: geometry packed as base64 text, textures as JPG ----------
-  var GEO = {"respira":1,"nv": 173169, "ni": 856317, "min": [-0.34896, 0.0, -0.32636], "range": [0.69792, 1.897253, 0.652721]};
+  // ---------- the model: geometry + skin packed as base64 text in parts, textures as JPG ----------
+  var GEO = null;
   function progress(pct) {
     pct = Math.max(0, Math.min(100, Math.round(pct)));
     ovText.textContent = '[SISTEMA] CARREGANDO CAÇADOR… ' + pct + '%';
     ovBar.style.width = pct + '%';
   }
   function fail() { ovText.textContent = 'Não foi possível carregar o personagem.'; ovBar.parentNode.hidden = true; }
-  function loadText(url) {
+  function loadAux(url, type, onprog) {
     return new Promise(function (res, rej) {
-      var x = new XMLHttpRequest(); x.open('GET', url); x.responseType = 'text';
-      x.onprogress = function (e) { progress((e.loaded / (e.lengthComputable ? e.total : 7799512)) * 85); };
-      x.onload = function () { x.status < 400 ? res(x.responseText) : rej(); };
+      var x = new XMLHttpRequest(); x.open('GET', url); x.responseType = type;
+      if (onprog) x.onprogress = function (e) { onprog(e.loaded); };
+      x.onload = function () { x.status < 400 ? res(x.response) : rej(); };
       x.onerror = rej; x.send();
     });
   }
@@ -444,50 +445,58 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
       }, undefined, rej);
     });
   }
+  function loadParts() {
+    var feito = [], partes = [];
+    for (var i = 0; i < GEO.partes; i++) (function (i) {
+      feito[i] = 0;
+      partes.push(loadAux('cacador-' + (i + 1) + '.txt', 'text', function (n) {
+        feito[i] = n; progress(feito.reduce(function (a, b) { return a + b; }, 0) / GEO.bytes * 85);
+      }));
+    })(i);
+    return Promise.all(partes).then(function (p) { return p.join(''); });
+  }
+  // positions, normals, uvs, triangles, breathing weight and skin (4 bones per vertex)
   function decode(b64) {
     var bin = atob(b64), n = bin.length, u8 = new Uint8Array(n);
     for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+    bin = null;
     var buf = u8.buffer, nv = GEO.nv, off = 0;
     var qp = new Uint16Array(buf, off, nv * 3); off += nv * 6;
     var qn = new Int8Array(buf, off, nv * 4); off += nv * 4;
     var qu = new Uint16Array(buf, off, nv * 2); off += nv * 4;
-    var idx = new Uint32Array(buf.slice(off, off + GEO.ni * 4));
-    var resp = GEO.respira ? new Uint8Array(buf, off + GEO.ni * 4, nv) : null;
-    var pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
+    var idx = new Uint32Array(buf.slice(off, off + GEO.ni * 4)); off += GEO.ni * 4;
+    var resp = new Uint8Array(buf, off, nv); off += nv;
+    var si8 = new Uint8Array(buf, off, nv * 4); off += nv * 4;
+    var sw8 = new Uint8Array(buf, off, nv * 4);
+    var pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), peso = new Float32Array(nv);
+    var si = new Uint16Array(nv * 4), sw = new Float32Array(nv * 4);
     for (var v = 0; v < nv; v++) {
       for (var k = 0; k < 3; k++) {
         pos[v * 3 + k] = GEO.min[k] + qp[v * 3 + k] / 65535 * GEO.range[k];
         nrm[v * 3 + k] = qn[v * 4 + k] / 127;
       }
       uv[v * 2] = qu[v * 2] / 65535; uv[v * 2 + 1] = qu[v * 2 + 1] / 65535;
+      peso[v] = resp[v] / 255;
     }
+    for (var j = 0; j < nv * 4; j++) { si[j] = si8[j]; sw[j] = sw8[j] / 255; }
     var g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     g.setIndex(new THREE.BufferAttribute(idx, 1));
-    var peso = new Float32Array(nv);
-    if (resp) for (var r = 0; r < nv; r++) peso[r] = resp[r] / 255;
     g.setAttribute('aRespira', new THREE.BufferAttribute(peso, 1));
+    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
+    g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
     g.computeBoundingSphere();
     return g;
   }
-  function loadAux(url, type) {
-    return new Promise(function (res, rej) {
-      var x = new XMLHttpRequest(); x.open('GET', url); x.responseType = type;
-      x.onload = function () { x.status < 400 ? res(x.response) : rej(); };
-      x.onerror = rej; x.send();
-    });
-  }
+
   // ---------- skeleton and animations ----------
-  // bones and clips are written in the body's own frame (it stands turned ~40° in the scene), so they are rotated into place here
-  function montarEsqueleto(mat, geo, ossosB64, O) {
-    var nv = GEO.nv, bin = atob(ossosB64), u8 = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-    var si = new Uint16Array(nv * 4), sw = new Float32Array(nv * 4);
-    for (var k = 0; k < nv * 4; k++) { si[k] = u8[k]; sw[k] = u8[nv * 4 + k] / 255; }
-    geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
-    geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+  // 52 bones: body, jaw, toes and three per finger. Bones and clips are written in the body's own frame
+  // (it stands turned ~40° in the scene), so they are rotated into place here.
+  // Every clip is a layer on top of the rest pose: "parado" (a captured idle) and "respirar" always run,
+  // gestures are added over them and fade in and out by themselves.
+  function montarEsqueleto(mat, geo, O) {
     var qR = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -O.angulo), qRi = qR.clone().invert();
     function mundo(p) { return new THREE.Vector3(p[0], p[1], p[2]).applyQuaternion(qR); }
     var bones = O.nomes.map(function (n, i) {
@@ -511,13 +520,18 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
         }
         tracks.push(new THREE.QuaternionKeyframeTrack(osso + '.quaternion', c.t, v));
       });
-      var clip = new THREE.AnimationClip(nome, c.dur, tracks, THREE.AdditiveAnimationBlendMode);
-      var a = mixer.clipAction(clip);
+      var a = mixer.clipAction(new THREE.AnimationClip(nome, c.dur, tracks, THREE.AdditiveAnimationBlendMode));
       if (!c.loop) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = false; }
       acoes[nome] = a;
     });
-    return { mesh: mesh, bones: bones, mixer: mixer, acoes: acoes, atual: null, ultimo: null, proximo: 7, congelado: false };
+    // shoulder helpers: sit on the shoulder joint and turn half as much as the upper arm, so the armpit skin
+    // bends over two half-turns instead of one big one (no "wing" when the arm goes up)
+    var aux = (O.auxiliares || []).map(function (a) { return { b: bones[a[0]], src: bones[a[1]], f: a[2] }; });
+    var ID = new THREE.Quaternion();
+    function auxiliares() { aux.forEach(function (a) { a.b.quaternion.copy(ID).slerp(a.src.quaternion, a.f); }); }
+    return { mesh: mesh, bones: bones, mixer: mixer, acoes: acoes, auxiliares: auxiliares, atual: null, ultimo: null, proximo: 6, congelado: false };
   }
+  var GESTOS = ['flexionar', 'alongar', 'coçar', 'treinar', 'olhar', 'ombros'];
   var actsEl = document.getElementById('acts');
   function marcar() {
     Array.prototype.forEach.call(actsEl.querySelectorAll('button'), function (b) {
@@ -526,11 +540,11 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
   }
   function tocar(nome) {
     var a = rig && rig.acoes[nome]; if (!a) return;
-    if (rig.atual && rig.atual !== a && rig.atual.isRunning()) rig.atual.fadeOut(0.35);
+    if (rig.atual && rig.atual !== a && rig.atual.isRunning()) rig.atual.fadeOut(0.4);
     a.reset(); a.setEffectiveWeight(1); a.play();
-    if (rig.atual && rig.atual !== a) a.fadeIn(0.35);
+    if (rig.atual && rig.atual !== a && rig.atual.isRunning()) a.fadeIn(0.4);
     rig.atual = a; rig.ultimo = nome;
-    rig.proximo = (performance.now() - t0) / 1000 + a.getClip().duration + 9 + Math.random() * 9;
+    rig.proximo = (performance.now() - t0) / 1000 + a.getClip().duration + 8 + Math.random() * 8;
     marcar();
   }
   actsEl.addEventListener('click', function (e) {
@@ -538,43 +552,45 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
   });
   // for checking poses: __arise.pose('flexionar', 1.2)
   window.__arise = {
-    pose: function (nome, t) {
+    pose: function (nome, t, tParado) {
       if (!rig) return false;
       rig.congelado = true; rig.mixer.stopAllAction();
-      if (rig.acoes.respirar) { rig.acoes.respirar.play(); rig.acoes.respirar.time = 0; }
+      ['parado', 'respirar'].forEach(function (n) { var a = rig.acoes[n]; a.reset(); a.play(); a.time = tParado || 0; });
       if (nome) { var a = rig.acoes[nome]; a.reset(); a.play(); a.time = t; }
-      rig.mixer.update(0); return true;
+      rig.mixer.update(0); rig.auxiliares(); return true;
     },
-    girar: function (a) { setSpin(false); tween = null; velY = 0; rotY = a; }
+    girar: function (a) { setSpin(false); tween = null; velY = 0; rotY = a; },
+    camera: function (d, ly) { camDist = d; lookY = ly; placeCamera(); }
   };
 
-  Promise.all([loadText('cacador-geo.txt'), loadTex('pele-cor.jpg', true), loadTex('pele-aspereza.jpg', false), loadTex('pele-relevo.jpg', false),
-    loadAux('cacador-ossos.txt', 'text').catch(function () { return null; }), loadAux('ossos.json', 'json').catch(function () { return null; })])
+  var texturas = Promise.all([loadTex('pele-cor.jpg', true), loadTex('pele-aspereza.jpg', false), loadTex('pele-relevo.jpg', false)]);
+  loadAux('ossos.json', 'json')
+    .then(function (O) {
+      GEO = O.geo;
+      return Promise.all([loadParts(), texturas]).then(function (r) { return [O, r[0], r[1]]; });
+    })
     .then(function (r) {
-      progress(92);
-      var geo = decode(r[0]);
+      progress(90);
+      var O = r[0], tex = r[2];
+      return new Promise(function (res) { setTimeout(function () { res([O, decode(r[1]), tex]); }, 30); });
+    })
+    .then(function (r) {
+      var O = r[0], geo = r[1], tex = r[2];
+      progress(97);
       var mat = new THREE.MeshStandardMaterial({
-        map: r[1], roughnessMap: r[2], normalMap: r[3], normalScale: new THREE.Vector2(0.9, -0.9),
+        map: tex[0], roughnessMap: tex[1], normalMap: tex[2], normalScale: new THREE.Vector2(0.9, -0.9),
         metalness: 0, roughness: 1, envMapIntensity: 0.85, side: THREE.DoubleSide
       });
       addBreathing(mat);
-      var mesh;
-      try {
-        if (r[4] && r[5]) {
-          rig = montarEsqueleto(mat, geo, r[4], r[5]);
-          mesh = rig.mesh;
-          items.forEach(function (it, i) { it.osso = r[5].ancoras[i]; });
-        }
-      } catch (err) { rig = null; }
-      if (!mesh) mesh = new THREE.Mesh(geo, mat);
+      rig = montarEsqueleto(mat, geo, O);
+      items.forEach(function (it, i) { it.osso = O.ancoras[i]; });
+      var mesh = rig.mesh;
       mesh.castShadow = true; mesh.receiveShadow = true;
       mesh.frustumCulled = false;
       turntable.add(mesh);
-      if (rig) {
-        if (!reduced) rig.acoes.respirar.play();
-        rig.mixer.addEventListener('finished', function () { marcar(); });
-        Array.prototype.forEach.call(actsEl.querySelectorAll('button'), function (b) { b.disabled = false; });
-      } else actsEl.parentNode.hidden = true;
+      if (!reduced) { rig.acoes.parado.play(); rig.acoes.respirar.play(); }
+      rig.mixer.addEventListener('finished', function () { marcar(); });
+      Array.prototype.forEach.call(actsEl.querySelectorAll('button'), function (b) { b.disabled = false; });
       overlay.hidden = true; ready = true;
     })
     .catch(fail);
