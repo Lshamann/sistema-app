@@ -73,11 +73,6 @@ h1 { margin: 4px 0 0; font-family: var(--display); font-weight: 700; font-size: 
 .icon-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.acts .icon-btn { width: 100%; justify-content: flex-start; padding: 0 12px; font-size: 12px; }
-.acts .icon-btn b { color: var(--accent); font-weight: 700; }
-.acts .icon-btn[disabled] { opacity: .45; cursor: default; }
-.acts .icon-btn.on { border-color: var(--accent); color: var(--accent); }
 .panel { border: 1px solid var(--line); background: var(--panel); padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
 .panel h2 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 13px; letter-spacing: 3px; color: var(--muted); }
 .note { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0; }
@@ -124,18 +119,6 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
     </div>
   </div>
 
-  <section class="panel">
-    <h2>AÇÕES</h2>
-    <div class="acts" id="acts">
-      <button class="icon-btn" type="button" data-a="flexionar" disabled><b>›</b> Flexionar</button>
-      <button class="icon-btn" type="button" data-a="treinar" disabled><b>›</b> Desenvolvimento</button>
-      <button class="icon-btn" type="button" data-a="alongar" disabled><b>›</b> Espreguiçar</button>
-      <button class="icon-btn" type="button" data-a="coçar" disabled><b>›</b> Coçar a cabeça</button>
-      <button class="icon-btn" type="button" data-a="olhar" disabled><b>›</b> Olhar em volta</button>
-      <button class="icon-btn" type="button" data-a="ombros" disabled><b>›</b> Dar de ombros</button>
-    </div>
-    <p class="note">Parado, ele faz um destes gestos sozinho de vez em quando.</p>
-  </section>
 
   <div class="legend">
     <span><i style="background: var(--low)"></i>Carga leve</span>
@@ -399,7 +382,7 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
       else if (autoSpin) rotY += 0.35 * dt;
     }
     turntable.rotation.y = rotY;
-    breath.value = reduced ? 0 : Math.sin(time * 2 * Math.PI / 4.2);
+    breath.value = reduced ? 0 : (rig && rig.acoes.respirar ? -Math.cos(2 * Math.PI * rig.acoes.respirar.time / rig.acoes.respirar.getClip().duration) : Math.sin(time * 2 * Math.PI / 4.2));
     if (rig) {
       if (!reduced && !rig.congelado && time > rig.proximo && !(rig.atual && rig.atual.isRunning())) {
         var lista = GESTOS.filter(function (n) { return n !== rig.ultimo; });
@@ -531,36 +514,29 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
     function auxiliares() { aux.forEach(function (a) { a.b.quaternion.copy(ID).slerp(a.src.quaternion, a.f); }); }
     return { mesh: mesh, bones: bones, mixer: mixer, acoes: acoes, auxiliares: auxiliares, atual: null, ultimo: null, proximo: 6, congelado: false };
   }
-  var GESTOS = ['flexionar', 'alongar', 'coçar', 'treinar', 'olhar', 'ombros'];
-  var actsEl = document.getElementById('acts');
-  function marcar() {
-    Array.prototype.forEach.call(actsEl.querySelectorAll('button'), function (b) {
-      b.classList.toggle('on', !!(rig && rig.atual === rig.acoes[b.dataset.a] && rig.atual.isRunning()));
-    });
-  }
+  // on his own, now and then: a look around, or opening and closing the hands finger by finger
+  var GESTOS = ['olhar', 'maos'];
+  function marcar() {}
   function tocar(nome) {
     var a = rig && rig.acoes[nome]; if (!a) return;
     if (rig.atual && rig.atual !== a && rig.atual.isRunning()) rig.atual.fadeOut(0.4);
     a.reset(); a.setEffectiveWeight(1); a.play();
     if (rig.atual && rig.atual !== a && rig.atual.isRunning()) a.fadeIn(0.4);
     rig.atual = a; rig.ultimo = nome;
-    rig.proximo = (performance.now() - t0) / 1000 + a.getClip().duration + 8 + Math.random() * 8;
+    rig.proximo = (performance.now() - t0) / 1000 + a.getClip().duration + 7 + Math.random() * 9;
     marcar();
   }
-  actsEl.addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (b && !b.disabled) tocar(b.dataset.a);
-  });
   // for checking poses: __arise.pose('flexionar', 1.2)
   window.__arise = {
     pose: function (nome, t, tParado) {
       if (!rig) return false;
       rig.congelado = true; rig.mixer.stopAllAction();
-      ['parado', 'respirar'].forEach(function (n) { var a = rig.acoes[n]; a.reset(); a.play(); a.time = tParado || 0; });
+      ['parado', 'respirar'].forEach(function (n) { var a = rig.acoes[n]; if (!a) return; a.reset(); a.play(); a.time = tParado || 0; });
       if (nome) { var a = rig.acoes[nome]; a.reset(); a.play(); a.time = t; }
       rig.mixer.update(0); rig.auxiliares(); return true;
     },
     girar: function (a) { setSpin(false); tween = null; velY = 0; rotY = a; },
-    camera: function (d, ly) { camDist = d; lookY = ly; placeCamera(); }
+    camera: function (d, ly, lx) { camDist = d; lookY = ly; placeCamera(); if (lx) { camera.position.x = lx; camera.lookAt(lx, ly, 0); } }
   };
 
   var texturas = Promise.all([loadTex('pele-cor.jpg', true), loadTex('pele-aspereza.jpg', false), loadTex('pele-relevo.jpg', false)]);
@@ -588,9 +564,7 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
       mesh.castShadow = true; mesh.receiveShadow = true;
       mesh.frustumCulled = false;
       turntable.add(mesh);
-      if (!reduced) { rig.acoes.parado.play(); rig.acoes.respirar.play(); }
-      rig.mixer.addEventListener('finished', function () { marcar(); });
-      Array.prototype.forEach.call(actsEl.querySelectorAll('button'), function (b) { b.disabled = false; });
+      if (!reduced) ['parado', 'respirar'].forEach(function (n) { if (rig.acoes[n]) rig.acoes[n].play(); });
       overlay.hidden = true; ready = true;
     })
     .catch(fail);
