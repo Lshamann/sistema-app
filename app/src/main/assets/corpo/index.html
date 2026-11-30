@@ -488,6 +488,9 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
     function mao(s, d, a) {
       for (var k = 1; k <= 3; k++) girar(d + '_0' + k + '_' + s, CURL[d + '_0' + k + '_' + s], (d === 'thumb' ? ANGP : ANG)[k] * a * (a < 0 ? 0.35 : 1));
     }
+    var POSE = {}, POSE_RAW = {"spine_01": [-0.00113, 0.00379, -0.00792, 0.99996], "neck_01": [-0.00053, 0.01977, -0.08829, 0.9959], "head": [-0.0, -0.0235, 0.00228, 0.99972], "upperarm_l": [0.0, 0.21593, 0.06261, 0.9744], "lowerarm_l": [0.0, 0.0088, 0.12898, 0.99161], "hand_l": [0.00571, 0.05231, 0.09297, 0.99428], "upperarm_r": [-0.0, 0.21457, 0.03962, 0.97591], "lowerarm_r": [0.0, 0.03441, 0.15096, 0.98794], "hand_r": [0.00753, 0.07833, 0.11204, 0.99058], "thigh_l": [-7e-05, -0.0824, -0.00182, 0.9966], "calf_l": [0.0, 0.00657, -0.00352, 0.99997], "thigh_r": [-0.00011, -0.12102, 0.01635, 0.99252], "calf_r": [4e-05, 0.05512, -0.03542, 0.99785]};
+    Object.keys(POSE_RAW).forEach(function (n) { var q = POSE_RAW[n]; POSE[n] = new THREE.Quaternion(q[0], q[1], q[2], q[3]); });
+    var GIRO = window.GIRO !== undefined ? window.GIRO : -40;
     function suave(t) { return t * t * (3 - 2 * t); }
     function curva(ch, t) {
       if (t <= ch[0][0]) return ch[0][1];
@@ -507,15 +510,10 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
         var g = forcar || gesto, u = forcar ? tg : t - gT0;
         if (!forcar && gesto && u > (gesto === 'olhar' ? 5.6 : 5.0)) { gesto = null; proximo = t + 7 + Math.random() * 9; g = null; }
         // resting pose: arms down by the sides, elbows and fingers a little bent
-        var UA = window.UA !== undefined ? window.UA : 26, UZ = window.UZ !== undefined ? window.UZ : 2, FA = window.FA !== undefined ? window.FA : -22;
-        girar('upperarm_l', [0, 1, 0], UA); girar('upperarm_r', [0, 1, 0], -UA);
-        girar('upperarm_l', [0, 0, 1], -UZ); girar('upperarm_r', [0, 0, 1], UZ);
-        girar('lowerarm_l', COTOVELO.l, -FA); girar('lowerarm_r', COTOVELO.r, -FA);
-        var FI = window.FI !== undefined ? window.FI : 8, PE = window.PE !== undefined ? window.PE : 4;
-        girar('lowerarm_l', [0, 1, 0], FI); girar('lowerarm_r', [0, 1, 0], -FI);
-        // feet a little apart, soles still flat on the floor
-        girar('thigh_l', [0, 1, 0], -PE); girar('thigh_r', [0, 1, 0], PE);
-        girar('foot_l', [0, 1, 0], PE); girar('foot_r', [0, 1, 0], -PE);
+        // the old hunter's stance (retargeted from the first model): weight on wide legs, arms loose by the thighs
+        Object.keys(POSE).forEach(function (n) { if (B[n]) B[n].quaternion.multiply(POSE[n]); });
+        // stands turned three-quarters like the hunter did, with the head turned back toward the viewer
+        if (B.pelvis && GIRO) { girar('pelvis', [0, 0, 1], GIRO); girar('neck_01', [0, 0, 1], -GIRO * 0.3); girar('head', [0, 0, 1], -GIRO * 0.25); }
         // breathing: chest opens, shoulders rise and fall; the arms hang so they don't swing out
         var b = (1 - Math.cos(2 * Math.PI * t / 4.2)) / 2;
         girar('spine_03', [1, 0, 0], -0.6 * b); girar('spine_05', [1, 0, 0], -1.4 * b); girar('neck_01', [1, 0, 0], 1.6 * b);
