@@ -178,7 +178,7 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // [muscle, x, y, z, normal x, y, z]: points on the model's surface, in metres, feet at y = 0
-  var ANCH = [["Trapézio",-0.1403,1.5811,-0.1452,-0.521,0.77,0.368],["Ombros",-0.1592,1.454,-0.0119,-0.883,0.175,0.435],["Peitoral",0.084,1.4265,0.1527,0.13,-0.187,0.974],["Bíceps",0.2377,1.3227,0.1602,0.01,0.122,0.992],["Abdômen",0.0015,1.2727,0.1174,-0.164,-0.154,0.974],["Antebraços",-0.2565,1.0496,-0.1642,0.149,0.182,0.972],["Quadríceps",0.1642,0.74,0.1908,0.392,-0.052,0.918],["Canelas",-0.1338,0.2755,-0.1728,-0.115,-0.332,0.936],["Panturrilhas",0.2317,0.3714,0.1493,0.35,-0.042,0.936],["Trapézio",-0.0117,1.5315,-0.2863,0.451,0.329,-0.83],["Ombros",0.2664,1.4418,-0.0746,0.889,-0.207,-0.41],["Dorsais",-0.1343,1.3218,-0.3363,0.012,0.009,-1.0],["Tríceps",-0.1942,1.2879,-0.3047,-0.567,0.256,-0.783],["Lombar",-0.0108,1.2401,-0.173,0.088,-0.426,-0.901],["Antebraços",0.2624,1.0519,0.1306,-0.492,-0.597,-0.634],["Glúteos",0.099,0.938,-0.2187,0.718,0.22,-0.66],["Posteriores",0.1749,0.4953,-0.0184,0.131,0.32,-0.938],["Panturrilhas",-0.1344,0.356,-0.3102,0.029,-0.226,-0.974]];
+  var ANCH = [["Trapézio", -10.46, 0.86, 159.33, -0.39, -0.544, 0.743, 5], ["Ombros", -27.58, -4.12, 146.34, -0.824, -0.518, 0.229, 265], ["Peitoral", 10.08, -14.81, 138.71, 0.228, -0.827, -0.515, 275], ["Bíceps", 28.25, -5.07, 136.9, 0.195, -0.967, 0.163, 134], ["Abdômen", 0.0, -15.36, 117.44, -0.0, -0.999, 0.046, 3], ["Antebraços", -43.94, -10.15, 118.81, 0.252, -0.885, 0.392, 257], ["Quadríceps", 12.81, -12.37, 68.12, 0.184, -0.954, -0.237, 334], ["Canelas", -14.22, -5.68, 29.97, 0.198, -0.973, -0.122, 294], ["Panturrilhas", 20.73, 1.19, 34.59, 0.997, 0.06, -0.05, 325], ["Trapézio", 0.01, 10.63, 148.56, 0.0, 0.987, 0.161, 5], ["Ombros", 26.94, 7.55, 145.77, 0.773, 0.583, 0.25, 134], ["Dorsais", -11.36, 8.39, 126.09, -0.549, 0.75, -0.369, 4], ["Tríceps", -29.41, 10.09, 135.81, -0.374, 0.927, 0.037, 267], ["Lombar", 0.0, 9.11, 105.1, -0.0, 0.948, 0.319, 1], ["Antebraços", 43.56, 1.22, 118.78, 0.528, 0.772, -0.355, 126], ["Glúteos", 7.76, 10.48, 91.73, 0.066, 0.924, -0.376, 339], ["Posteriores", 12.05, 5.9, 54.65, 0.065, 0.983, 0.172, 329], ["Panturrilhas", -12.71, 7.81, 36.07, 0.119, 0.991, -0.054, 293]];
 
   // ---------- renderer and stage ----------
   var renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
@@ -186,7 +186,7 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
   renderer.setClearColor(0x080B13, 1);
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 0.7;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -211,15 +211,16 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
   var pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(envScene, 0.04).texture;
 
-  var key = new THREE.DirectionalLight(0xffe9d6, 2.2);
+  var key = new THREE.DirectionalLight(0xffe9d6, 1.1);
   key.position.set(1.8, 3.4, 2.6); key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.mapSize.set(2048, 2048);
   Object.assign(key.shadow.camera, { left: -1.2, right: 1.2, top: 2.2, bottom: -0.3, near: 0.5, far: 9 });
   key.shadow.bias = -0.0005; key.shadow.normalBias = 0.02;
   key.target.position.set(0, 0.9, 0); scene.add(key, key.target);
-  var rim = new THREE.DirectionalLight(0x8fd3ff, 2.0); rim.position.set(-2.4, 2.6, -2.8); scene.add(rim);
-  var rim2 = new THREE.DirectionalLight(0xffc49a, 0.9); rim2.position.set(2.6, 1.4, -2.2); scene.add(rim2);
-  scene.add(new THREE.HemisphereLight(0xbfd8ff, 0x140f0c, 0.35));
+  var fill = new THREE.DirectionalLight(0xfff4ea, 0.9); fill.position.set(-1.6, 1.9, 3.2); scene.add(fill);
+  var rim = new THREE.DirectionalLight(0x8fd3ff, 0.9); rim.position.set(-2.4, 2.6, -2.8); scene.add(rim);
+  var rim2 = new THREE.DirectionalLight(0xffc49a, 0.45); rim2.position.set(2.6, 1.4, -2.2); scene.add(rim2);
+  scene.add(new THREE.HemisphereLight(0xbfd8ff, 0x140f0c, 0.3));
 
   var floor = new THREE.Mesh(new THREE.CircleGeometry(3, 64), new THREE.ShadowMaterial({ opacity: 0.55 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
@@ -231,18 +232,6 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
   ring2.rotation.x = -Math.PI / 2; ring2.position.y = 0.003; scene.add(ring2);
 
   var turntable = new THREE.Group(); scene.add(turntable);
-
-  // breathing: a gentle swell of the chest and back, done in the vertex shader because the model has no skeleton yet
-  var breath = { value: 0 };
-  function addBreathing(mat) {
-    mat.onBeforeCompile = function (sh) {
-      sh.uniforms.uBreath = breath;
-      sh.vertexShader = 'uniform float uBreath;\nattribute float aRespira;\n' + sh.vertexShader.replace('#include <begin_vertex>',
-        '#include <begin_vertex>\n' +
-        // só o peito: o peso de cada vértice vem da malha (zero nos braços)
-        'transformed += normal * aRespira * uBreath * 0.007;');
-    };
-  }
 
   // ---------- callouts ----------
   var svgNS = 'http://www.w3.org/2000/svg';
@@ -279,7 +268,7 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
     items.forEach(function (it) {
       if (rig) {
         var b = rig.bones[it.osso];
-        tmpM.multiplyMatrices(b.matrixWorld, rig.mesh.skeleton.boneInverses[it.osso]).multiply(rig.mesh.bindMatrix);
+        tmpM.multiplyMatrices(b.matrixWorld, rig.mesh.skeleton.boneInverses[it.osso]);
         wp.copy(it.pos).applyMatrix4(tmpM); wn.copy(it.nrm).transformDirection(tmpM);
       } else {
         wp.copy(it.pos); turntable.localToWorld(wp);
@@ -382,14 +371,7 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
       else if (autoSpin) rotY += 0.35 * dt;
     }
     turntable.rotation.y = rotY;
-    breath.value = reduced ? 0 : (rig && rig.acoes.respirar ? -Math.cos(2 * Math.PI * rig.acoes.respirar.time / rig.acoes.respirar.getClip().duration) : Math.sin(time * 2 * Math.PI / 4.2));
-    if (rig) {
-      if (!reduced && !rig.congelado && time > rig.proximo && !(rig.atual && rig.atual.isRunning())) {
-        var lista = GESTOS.filter(function (n) { return n !== rig.ultimo; });
-        tocar(lista[Math.floor(Math.random() * lista.length)]);
-      }
-      if (!rig.congelado) { rig.mixer.update(dt); rig.auxiliares(); }
-    }
+    if (rig && !rig.congelado) rig.animar(reduced ? 0 : time);
     turntable.position.y = reduced ? 0 : 0.0;
     ring.material.opacity = 0.55 + Math.sin(time * 1.7) * 0.15;
     ring2.scale.setScalar(1 + ((time * 0.4) % 1) * 0.35);
@@ -401,173 +383,259 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
   resize();
   requestAnimationFrame(frame);
 
-  // ---------- the model: geometry + skin packed as base64 text in parts, textures as JPG ----------
-  var GEO = null;
+  // ---------- the MetaHuman: mesh + skin + 342-bone skeleton (base64 text), 4k textures, hair cards and shell hair ----------
   function progress(pct) {
     pct = Math.max(0, Math.min(100, Math.round(pct)));
     ovText.textContent = '[SISTEMA] CARREGANDO CAÇADOR… ' + pct + '%';
     ovBar.style.width = pct + '%';
   }
   function fail() { ovText.textContent = 'Não foi possível carregar o personagem.'; ovBar.parentNode.hidden = true; }
-  function loadAux(url, type, onprog) {
+  function get(url, type, onprog) {
     return new Promise(function (res, rej) {
-      var x = new XMLHttpRequest(); x.open('GET', url); x.responseType = type;
-      if (onprog) x.onprogress = function (e) { onprog(e.loaded); };
-      x.onload = function () { x.status < 400 ? res(x.response) : rej(); };
-      x.onerror = rej; x.send();
+      var q = new XMLHttpRequest(); q.open('GET', url); q.responseType = type;
+      if (onprog) q.onprogress = function (e) { onprog(e.loaded); };
+      q.onload = function () { q.status < 400 ? res(q.response) : rej(); };
+      q.onerror = rej; q.send();
     });
   }
-  var texLoader = new THREE.TextureLoader();
-  function loadTex(url, srgb) {
-    return new Promise(function (res, rej) {
-      texLoader.load(url, function (t) {
-        t.flipY = false;
-        if (srgb) t.encoding = THREE.sRGBEncoding;
-        t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-        t.needsUpdate = true; res(t);
-      }, undefined, rej);
-    });
+  function bytes(b64, T) {
+    var s = atob(b64), u = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    return new (T || Float32Array)(u.buffer);
   }
-  function loadParts() {
-    var feito = [], partes = [];
-    for (var i = 0; i < GEO.partes; i++) (function (i) {
-      feito[i] = 0;
-      partes.push(loadAux('cacador-' + (i + 1) + '.txt', 'text', function (n) {
-        feito[i] = n; progress(feito.reduce(function (a, b) { return a + b; }, 0) / GEO.bytes * 85);
-      }));
-    })(i);
-    return Promise.all(partes).then(function (p) { return p.join(''); });
-  }
-  // positions, normals, uvs, triangles, breathing weight and skin (4 bones per vertex)
-  function decode(b64) {
-    var bin = atob(b64), n = bin.length, u8 = new Uint8Array(n);
-    for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
-    bin = null;
-    var buf = u8.buffer, nv = GEO.nv, off = 0;
-    var qp = new Uint16Array(buf, off, nv * 3); off += nv * 6;
-    var qn = new Int8Array(buf, off, nv * 4); off += nv * 4;
-    var qu = new Uint16Array(buf, off, nv * 2); off += nv * 4;
-    var idx = new Uint32Array(buf.slice(off, off + GEO.ni * 4)); off += GEO.ni * 4;
-    var resp = new Uint8Array(buf, off, nv); off += nv;
-    var si8 = new Uint8Array(buf, off, nv * 4); off += nv * 4;
-    var sw8 = new Uint8Array(buf, off, nv * 4);
-    var pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), peso = new Float32Array(nv);
-    var si = new Uint16Array(nv * 4), sw = new Float32Array(nv * 4);
-    for (var v = 0; v < nv; v++) {
-      for (var k = 0; k < 3; k++) {
-        pos[v * 3 + k] = GEO.min[k] + qp[v * 3 + k] / 65535 * GEO.range[k];
-        nrm[v * 3 + k] = qn[v * 4 + k] / 127;
-      }
-      uv[v * 2] = qu[v * 2] / 65535; uv[v * 2 + 1] = qu[v * 2 + 1] / 65535;
-      peso[v] = resp[v] / 255;
-    }
-    for (var j = 0; j < nv * 4; j++) { si[j] = si8[j]; sw[j] = sw8[j] / 255; }
-    var g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
-    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-    g.setIndex(new THREE.BufferAttribute(idx, 1));
-    g.setAttribute('aRespira', new THREE.BufferAttribute(peso, 1));
-    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
-    g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
-    g.computeBoundingSphere();
-    return g;
+  var tl = new THREE.TextureLoader(), pend = 0, doneTex = 0;
+  function tex(u, srgb) {
+    pend++;
+    var t = tl.load(u, function () { doneTex++; }, undefined, function () { doneTex++; });
+    if (srgb) t.encoding = THREE.sRGBEncoding;
+    t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    return t;
   }
 
-  // ---------- skeleton and animations ----------
-  // 52 bones: body, jaw, toes and three per finger. Bones and clips are written in the body's own frame
-  // (it stands turned ~40° in the scene), so they are rotated into place here.
-  // Every clip is a layer on top of the rest pose: "parado" (a captured idle) and "respirar" always run,
-  // gestures are added over them and fade in and out by themselves.
-  function montarEsqueleto(mat, geo, O) {
-    var qR = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -O.angulo), qRi = qR.clone().invert();
-    function mundo(p) { return new THREE.Vector3(p[0], p[1], p[2]).applyQuaternion(qR); }
-    var bones = O.nomes.map(function (n, i) {
-      var b = new THREE.Bone(); b.name = n;
-      var p = O.pais[i];
-      b.position.copy(p < 0 ? mundo(O.pos[i]) : mundo(O.pos[i]).sub(mundo(O.pos[p])));
-      return b;
+  // skin: translucent light (red light wraps further round the shadow side, like light under the skin),
+  // plus tiny pores so highlights break up the way real skin does
+  var POROS = null;
+  function pele(m) {
+    if (!POROS) { POROS = tex('poros.jpg'); POROS.wrapS = POROS.wrapT = THREE.RepeatWrapping; }
+    m.onBeforeCompile = function (sh) {
+      sh.uniforms.uPoros = { value: POROS };
+      sh.fragmentShader = 'uniform sampler2D uPoros;\n' + sh.fragmentShader
+        .replace('#include <normal_fragment_maps>', [
+          '#include <normal_fragment_maps>',
+          'vec3 dN = texture2D(uPoros, vUv*40.0).xyz*2.0-1.0; dN.xy *= 0.35;',
+          '{ vec3 q0 = dFdx(-vViewPosition); vec3 q1 = dFdy(-vViewPosition); vec2 st0 = dFdx(vUv*40.0); vec2 st1 = dFdy(vUv*40.0);',
+          '  vec3 q1p = cross(q1, normal); vec3 q0p = cross(normal, q0); vec3 Tg = q1p*st0.x + q0p*st1.x; vec3 Bg = q1p*st0.y + q0p*st1.y;',
+          '  float dt = max(dot(Tg,Tg), dot(Bg,Bg)); float sc = dt==0.0 ? 0.0 : inversesqrt(dt);',
+          '  normal = normalize( normal + (Tg*sc)*dN.x - (Bg*sc)*dN.y ); }'].join('\n'))
+        .replace('#include <lights_physical_pars_fragment>',
+          THREE.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', [
+            'vec3 nS = normalize( vNormal );',
+            'float dD = dot( geometry.normal, directLight.direction );',
+            'float dS = dot( nS, directLight.direction );',
+            'vec3 nl = vec3( mix( dD, dS, 0.55 ), mix( dD, dS, 0.25 ), dD );',
+            'vec3 w = vec3( 0.40, 0.16, 0.10 );',
+            'vec3 wrapNL = clamp( ( nl + w ) / ( 1.0 + w ), 0.0, 1.0 ) * vec3( 1.0, 0.93, 0.9 );',
+            'reflectedLight.directDiffuse += wrapNL * directLight.color * BRDF_Lambert( material.diffuseColor );'].join('\n')));
+    };
+    return m;
+  }
+
+  // ---------- skeleton animation: always breathing (chest and shoulders), and now and then a look around or the hands ----------
+  function criarRig(mesh, bones, wrap) {
+    var B = {}; bones.forEach(function (b) { B[b.name] = b; b.userData.q0 = b.quaternion.clone(); });
+    wrap.updateMatrixWorld(true);
+    var qWrapInv = new THREE.Quaternion(); wrap.getWorldQuaternion(qWrapInv); qWrapInv.invert();
+    var qm = {}, pm = {};
+    bones.forEach(function (b) {
+      var q = new THREE.Quaternion(); b.getWorldQuaternion(q); qm[b.name] = qWrapInv.clone().multiply(q);
+      var p = new THREE.Vector3(); b.getWorldPosition(p); pm[b.name] = wrap.worldToLocal(p);
     });
-    bones.forEach(function (b, i) { if (O.pais[i] >= 0) bones[O.pais[i]].add(b); });
-    var mesh = new THREE.SkinnedMesh(geo, mat);
-    mesh.add(bones[0]);
-    mesh.bind(new THREE.Skeleton(bones));
-    var mixer = new THREE.AnimationMixer(mesh), acoes = {}, q = new THREE.Quaternion();
-    Object.keys(O.clipes).forEach(function (nome) {
-      var c = O.clipes[nome], tracks = [];
-      Object.keys(c.q).forEach(function (osso) {
-        var v = c.q[osso].slice();
-        for (var j = 0; j < v.length; j += 4) {
-          q.set(v[j], v[j + 1], v[j + 2], v[j + 3]).premultiply(qR).multiply(qRi);
-          v[j] = q.x; v[j + 1] = q.y; v[j + 2] = q.z; v[j + 3] = q.w;
+    // turning a bone about an axis given in the character's own space (cm, z up, front = -y, his left = +x)
+    var EIXO = {};
+    function eixo(nome, ax) {
+      var k = nome + ':' + ax.join(',');
+      if (!EIXO[k]) EIXO[k] = new THREE.Vector3().fromArray(ax).normalize().applyQuaternion(qm[nome].clone().invert());
+      return EIXO[k];
+    }
+    var tmpQ = new THREE.Quaternion();
+    function girar(nome, ax, graus) {
+      var b = B[nome]; if (!b || !graus) return;
+      tmpQ.setFromAxisAngle(ax.isVector3 ? ax : eixo(nome, ax), graus * Math.PI / 180);
+      b.quaternion.multiply(tmpQ);
+    }
+    // fingers: each joint curls about the axis that moves it toward the palm
+    var DEDOS = ['thumb', 'index', 'middle', 'ring', 'pinky'], CURL = {};
+    ['l', 'r'].forEach(function (s) {
+      var h = pm['hand_' + s], m = pm['middle_01_' + s], i = pm['index_01_' + s], p = pm['pinky_01_' + s];
+      var palma = new THREE.Vector3().crossVectors(m.clone().sub(h), i.clone().sub(p)).normalize();
+      if (palma.x * (s === 'l' ? 1 : -1) > 0) palma.negate();          // palm faces the body
+      DEDOS.forEach(function (d) {
+        for (var k = 1; k <= 3; k++) {
+          var n = d + '_0' + k + '_' + s, a = pm[n], prox = pm[d + '_0' + (k + 1) + '_' + s];
+          var dir = prox ? prox.clone().sub(a) : a.clone().sub(pm[d + '_0' + (k - 1) + '_' + s]);
+          var e = new THREE.Vector3().crossVectors(dir.normalize(), palma).normalize();
+          CURL[n] = e.applyQuaternion(qm[n].clone().invert());
         }
-        tracks.push(new THREE.QuaternionKeyframeTrack(osso + '.quaternion', c.t, v));
       });
-      var a = mixer.clipAction(new THREE.AnimationClip(nome, c.dur, tracks, THREE.AdditiveAnimationBlendMode));
-      if (!c.loop) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = false; }
-      acoes[nome] = a;
     });
-    // shoulder helpers: sit on the shoulder joint and turn half as much as the upper arm, so the armpit skin
-    // bends over two half-turns instead of one big one (no "wing" when the arm goes up)
-    var aux = (O.auxiliares || []).map(function (a) { return { b: bones[a[0]], src: bones[a[1]], f: a[2] }; });
-    var ID = new THREE.Quaternion();
-    function auxiliares() { aux.forEach(function (a) { a.b.quaternion.copy(ID).slerp(a.src.quaternion, a.f); }); }
-    return { mesh: mesh, bones: bones, mixer: mixer, acoes: acoes, auxiliares: auxiliares, atual: null, ultimo: null, proximo: 6, congelado: false };
+    var ANG = { 1: 42, 2: 58, 3: 40 }, ANGP = { 1: 10, 2: 26, 3: 34 };
+    function mao(s, d, a) {
+      for (var k = 1; k <= 3; k++) girar(d + '_0' + k + '_' + s, CURL[d + '_0' + k + '_' + s], (d === 'thumb' ? ANGP : ANG)[k] * a * (a < 0 ? 0.35 : 1));
+    }
+    function suave(t) { return t * t * (3 - 2 * t); }
+    function curva(ch, t) {
+      if (t <= ch[0][0]) return ch[0][1];
+      for (var i = 0; i < ch.length - 1; i++) if (t < ch[i + 1][0]) {
+        var u = suave((t - ch[i][0]) / (ch[i + 1][0] - ch[i][0])); return ch[i][1] + (ch[i + 1][1] - ch[i][1]) * u;
+      }
+      return ch[ch.length - 1][1];
+    }
+    var OLHAR = [[0, 0], [1.1, 1], [2.2, 1], [3.4, -1], [4.5, -1], [5.6, 0]];
+    var gesto = null, gT0 = 0, proximo = 5, ultimo = null;
+    var ORD = { index: 0, middle: 1, ring: 2, pinky: 3, thumb: 0.5 };
+    var rig = {
+      mesh: mesh, bones: bones, congelado: false,
+      animar: function (t, forcar, tg) {
+        bones.forEach(function (b) { b.quaternion.copy(b.userData.q0); });
+        if (!forcar && !gesto && t > proximo) { gesto = ultimo === 'olhar' ? 'maos' : (Math.random() < 0.5 ? 'olhar' : 'maos'); gT0 = t; ultimo = gesto; }
+        var g = forcar || gesto, u = forcar ? tg : t - gT0;
+        if (!forcar && gesto && u > (gesto === 'olhar' ? 5.6 : 5.0)) { gesto = null; proximo = t + 7 + Math.random() * 9; g = null; }
+        // resting pose: arms down by the sides, elbows and fingers a little bent
+        girar('upperarm_l', [0, 1, 0], 37); girar('upperarm_r', [0, 1, 0], -37);
+        girar('upperarm_l', [0, 0, 1], -12); girar('upperarm_r', [0, 0, 1], 12);
+        girar('lowerarm_l', [0, 0, 1], 8); girar('lowerarm_r', [0, 0, 1], -8);
+        // breathing: chest opens, shoulders rise and fall; the arms hang so they don't swing out
+        var b = (1 - Math.cos(2 * Math.PI * t / 4.2)) / 2;
+        girar('spine_03', [1, 0, 0], -0.6 * b); girar('spine_05', [1, 0, 0], -1.4 * b); girar('neck_01', [1, 0, 0], 1.6 * b);
+        girar('clavicle_l', [0, 1, 0], -3.5 * b); girar('clavicle_r', [0, 1, 0], 3.5 * b);
+        girar('upperarm_l', [0, 1, 0], 3 * b); girar('upperarm_r', [0, 1, 0], -3 * b);
+        // tiny restless head movement
+        girar('head', [0, 0, 1], 1.4 * Math.sin(t * 0.37)); girar('head', [1, 0, 0], 0.9 * Math.sin(t * 0.23 + 1));
+        var relax = 0.18 + 0.05 * Math.sin(t * 0.8);
+        if (g === 'olhar') {
+          var y = curva(OLHAR, u) * 30, p = curva([[0, 0], [1.1, -4], [2.2, -3], [3.4, 3], [4.5, 2], [5.6, 0]], u);
+          girar('spine_05', [0, 0, 1], y * 0.12); girar('neck_01', [0, 0, 1], y * 0.35); girar('neck_02', [0, 0, 1], y * 0.25); girar('head', [0, 0, 1], y * 0.28);
+          girar('head', [1, 0, 0], p);
+        }
+        ['l', 'r'].forEach(function (s, si) {
+          DEDOS.forEach(function (d) {
+            var a = relax;
+            if (g === 'maos') {
+              var o = ORD[d], ab = 0.13 * o, fe = d === 'thumb' ? 0.55 : 0.13 * (3 - o), uu = u - si * 0.28;
+              a = curva([[0, relax], [0.35 + ab, relax], [0.95 + ab, -1], [1.7, -1], [2.05 + fe, 1], [3.0 + fe * 0.5, 1], [3.35 + ab, 0.55], [3.7 + ab, 1], [4.6 + fe * 0.4, relax]], uu);
+            }
+            mao(s, d, a);
+          });
+        });
+      }
+    };
+    return rig;
   }
-  // on his own, now and then: a look around, or opening and closing the hands finger by finger
-  var GESTOS = ['olhar', 'maos'];
-  function marcar() {}
-  function tocar(nome) {
-    var a = rig && rig.acoes[nome]; if (!a) return;
-    if (rig.atual && rig.atual !== a && rig.atual.isRunning()) rig.atual.fadeOut(0.4);
-    a.reset(); a.setEffectiveWeight(1); a.play();
-    if (rig.atual && rig.atual !== a && rig.atual.isRunning()) a.fadeIn(0.4);
-    rig.atual = a; rig.ultimo = nome;
-    rig.proximo = (performance.now() - t0) / 1000 + a.getClip().duration + 7 + Math.random() * 9;
-    marcar();
-  }
-  // for checking poses: __arise.pose('flexionar', 1.2)
+
+  // for checking poses: __arise.pose('olhar', 1.5)
   window.__arise = {
-    pose: function (nome, t, tParado) {
-      if (!rig) return false;
-      rig.congelado = true; rig.mixer.stopAllAction();
-      ['parado', 'respirar'].forEach(function (n) { var a = rig.acoes[n]; if (!a) return; a.reset(); a.play(); a.time = tParado || 0; });
-      if (nome) { var a = rig.acoes[nome]; a.reset(); a.play(); a.time = t; }
-      rig.mixer.update(0); rig.auxiliares(); return true;
-    },
+    pose: function (nome, t) { if (!rig) return false; rig.congelado = true; rig.animar(0, nome || 'nada', t || 0); return true; },
     girar: function (a) { setSpin(false); tween = null; velY = 0; rotY = a; },
     camera: function (d, ly, lx) { camDist = d; lookY = ly; placeCamera(); if (lx) { camera.position.x = lx; camera.lookAt(lx, ly, 0); } }
   };
 
-  var texturas = Promise.all([loadTex('pele-cor.jpg', true), loadTex('pele-aspereza.jpg', false), loadTex('pele-relevo.jpg', false)]);
-  loadAux('ossos.json', 'json')
-    .then(function (O) {
-      GEO = O.geo;
-      return Promise.all([loadParts(), texturas]).then(function (r) { return [O, r[0], r[1]]; });
-    })
-    .then(function (r) {
-      progress(90);
-      var O = r[0], tex = r[2];
-      return new Promise(function (res) { setTimeout(function () { res([O, decode(r[1]), tex]); }, 30); });
-    })
-    .then(function (r) {
-      var O = r[0], geo = r[1], tex = r[2];
-      progress(97);
-      var mat = new THREE.MeshStandardMaterial({
-        map: tex[0], roughnessMap: tex[1], normalMap: tex[2], normalScale: new THREE.Vector2(0.9, -0.9),
-        metalness: 0, roughness: 1, envMapIntensity: 0.85, side: THREE.DoubleSide
-      });
-      addBreathing(mat);
-      rig = montarEsqueleto(mat, geo, O);
-      items.forEach(function (it, i) { it.osso = O.ancoras[i]; });
-      var mesh = rig.mesh;
-      mesh.castShadow = true; mesh.receiveShadow = true;
-      mesh.frustumCulled = false;
-      turntable.add(mesh);
-      if (!reduced) ['parado', 'respirar'].forEach(function (n) { if (rig.acoes[n]) rig.acoes[n].play(); });
-      overlay.hidden = true; ready = true;
-    })
-    .catch(fail);
+  var feito = 0;
+  get('mh.json', 'json').then(function (O) {
+    var total = O.bytes || 4e6;
+    return Promise.all([
+      get('mh-geo.txt', 'text', function (n) { progress(n / total * 70); }),
+      get('pelos.json', 'json'), get('casca.json', 'json')
+    ]).then(function (r) { return [O].concat(r); });
+  }).then(function (r) {
+    var O = r[0], PL = r[2], C = r[3];
+    progress(75);
+    var u8 = bytes(r[1], Uint8Array), b = u8.buffer, nv = O.nv, o = 0;
+    var pos = new Float32Array(b.slice(o, o + nv * 12)); o += nv * 12;
+    var n8 = new Int8Array(b, o, nv * 4); o += nv * 4;
+    var nrm = new Float32Array(nv * 3);
+    for (var v = 0; v < nv; v++) { nrm[v * 3] = n8[v * 4] / 127; nrm[v * 3 + 1] = n8[v * 4 + 1] / 127; nrm[v * 3 + 2] = n8[v * 4 + 2] / 127; }
+    var uv = new Float32Array(b.slice(o, o + nv * 8)); o += nv * 8;
+    var si = new Uint16Array(b.slice(o, o + nv * 8)); o += nv * 8;
+    var w8 = new Uint8Array(b, o, nv * 4); o += nv * 4;
+    var sw = new Float32Array(nv * 4); for (var k = 0; k < nv * 4; k++) sw[k] = w8[k] / 255;
+    var idx = new Uint32Array(b.slice(o, o + O.ni * 4));
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+    g.setIndex(new THREE.BufferAttribute(idx, 1));
+    var MATS = {}, ordem = [];
+    O.grupos.forEach(function (gr, i) { g.addGroup(gr.start, gr.count, i); ordem.push(gr.mat); });
+    MATS.corpo = pele(new THREE.MeshPhysicalMaterial({ ior: 1.4, specularIntensity: 1.3, map: tex('corpo4k-cor.jpg', 1), normalMap: tex('corpo4k-relevo.jpg'),
+      normalScale: new THREE.Vector2(1.8, -1.8), roughnessMap: tex('corpo-srmf2.jpg'), roughness: 1, metalness: 0, envMapIntensity: 0.7,
+      color: new THREE.Color(0.7, 0.72, 0.74) }));
+    MATS.cabeca = pele(new THREE.MeshPhysicalMaterial({ ior: 1.4, specularIntensity: 1.3, map: tex('cabeca4k-cabelo-cor.jpg', 1), normalMap: tex('cabeca4k-cabelo-relevo.jpg'),
+      normalScale: new THREE.Vector2(1.7, -1.7), roughnessMap: tex('cabeca-srmf2.jpg'), roughness: 1, metalness: 0, envMapIntensity: 0.7,
+      color: new THREE.Color(0.7, 0.72, 0.74) }));
+    MATS.olhos = new THREE.MeshStandardMaterial({ map: tex('olhos-cor.jpg', 1), roughness: 0.08, metalness: 0 });
+    // the iris is drawn smaller and darker, as the Unreal eye material does
+    MATS.olhos.onBeforeCompile = function (sh) {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>',
+        'vec2 cO=vUv-0.5; float rO=length(cO); vec4 sampledDiffuseColor=texture2D(map,0.5+cO*1.25); float irisM=1.0-smoothstep(0.105,0.135,rO*1.25); sampledDiffuseColor.rgb*=mix(1.0,0.28,irisM); sampledDiffuseColor.rgb=mix(sampledDiffuseColor.rgb, vec3(0.62,0.55,0.50), (1.0-irisM)*smoothstep(0.13,0.2,rO*1.25)*0.75); diffuseColor*=sampledDiffuseColor*vec4(vec3(0.42),1.0);');
+    };
+    MATS.dentes = new THREE.MeshStandardMaterial({ map: tex('dentes-cor.jpg', 1), roughness: 0.35 });
+    MATS.cilios = new THREE.MeshStandardMaterial({ map: tex('cilios.png', 1), transparent: true, alphaTest: 0.25, side: THREE.DoubleSide, roughness: 0.8, depthWrite: false });
+    var bones = O.ossos.map(function (d) { var bn = new THREE.Bone(); bn.name = d.n; new THREE.Matrix4().fromArray(d.m).decompose(bn.position, bn.quaternion, bn.scale); return bn; });
+    O.ossos.forEach(function (d, i) { if (d.p >= 0) bones[d.p].add(bones[i]); });
+    var invs = O.ossos.map(function (d) { return new THREE.Matrix4().fromArray(d.i); });
+    var mesh = new THREE.SkinnedMesh(g, ordem.map(function (m) { return MATS[m]; }));
+    O.ossos.forEach(function (d, i) { if (d.p < 0) mesh.add(bones[i]); });
+    mesh.bind(new THREE.Skeleton(bones, invs), new THREE.Matrix4());
+    mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false;
+    // the MetaHuman is in centimetres with z up; the stage is in metres with y up
+    var wrap = new THREE.Group(); wrap.rotation.x = -Math.PI / 2; wrap.scale.setScalar(0.01); wrap.add(mesh); turntable.add(wrap);
+    scene.updateMatrixWorld(true);
+    var head = bones.filter(function (x) { return x.name === 'head'; })[0];
+    var paraCabeca = new THREE.Matrix4().copy(head.matrixWorld).invert().multiply(wrap.matrixWorld);
+
+    // beard and moustache: the Unreal hair cards, with fine strands drawn on them
+    var fios = tex('fios2.png', 1); fios.wrapS = fios.wrapT = THREE.RepeatWrapping;
+    ['barba', 'bigode'].forEach(function (nm) {
+      var d = PL[nm], gg = new THREE.BufferGeometry();
+      gg.setAttribute('position', new THREE.BufferAttribute(bytes(d.position), 3)); gg.setAttribute('normal', new THREE.BufferAttribute(bytes(d.normal), 3));
+      gg.setAttribute('uv', new THREE.BufferAttribute(bytes(d.uv), 2)); gg.applyMatrix4(paraCabeca);
+      var t = fios.clone(); t.needsUpdate = true; var rp = nm === 'bigode' ? 1.2 : 2.5; t.repeat.set(rp, rp);
+      var m = new THREE.MeshStandardMaterial({ map: t, alphaMap: t, alphaToCoverage: true, alphaTest: 0.2, side: THREE.DoubleSide, roughness: 0.85, metalness: 0, envMapIntensity: 0.12 });
+      m.onBeforeCompile = function (sh) { sh.fragmentShader = sh.fragmentShader.replace('#include <alphamap_fragment>', 'diffuseColor.a *= smoothstep( 0.0, 0.45, texture2D( alphaMap, vUv ).a );'); };
+      var hm = new THREE.Mesh(gg, m); hm.castShadow = true; hm.frustumCulled = false; head.add(hm);
+    });
+    // short hair: 20 thin shells over the scalp, each one keeping only the coils that reach its height
+    var cg = new THREE.BufferGeometry();
+    cg.setAttribute('position', new THREE.BufferAttribute(bytes(C.pos), 3)); cg.setAttribute('normal', new THREE.BufferAttribute(bytes(C.nrm), 3));
+    cg.setAttribute('uv', new THREE.BufferAttribute(bytes(C.uv), 2)); cg.setAttribute('dens', new THREE.BufferAttribute(bytes(C.dens), 2));
+    cg.setIndex(new THREE.BufferAttribute(bytes(C.idx, Uint32Array), 1)); cg.applyMatrix4(paraCabeca);
+    var ft = tex('casca-fios.png'); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.minFilter = THREE.NearestMipmapNearestFilter; ft.magFilter = THREE.NearestFilter;
+    var N = 20;
+    for (var i = 1; i <= N; i++) (function (t) {
+      var m = new THREE.MeshStandardMaterial({ roughness: 0.75, metalness: 0, envMapIntensity: 0.2, alphaToCoverage: true });
+      m.onBeforeCompile = function (sh) {
+        sh.uniforms.uT = { value: t }; sh.uniforms.uFios = { value: ft };
+        sh.vertexShader = 'attribute vec2 dens; varying vec2 vDens; varying vec2 vUvC; uniform float uT;\n' + sh.vertexShader
+          .replace('#include <begin_vertex>', 'vec3 transformed = position + normal * uT * 0.5 * dens.x; vDens = dens; vUvC = uv;');
+        sh.fragmentShader = 'uniform float uT; uniform sampler2D uFios; varying vec2 vDens; varying vec2 vUvC;\n' + sh.fragmentShader
+          .replace('#include <alphatest_fragment>', [
+            'float dd = vDens.x;',
+            'vec4 f = texture2D(uFios, vUvC * 2.4);',
+            'float h = f.r * (0.55 + 0.45*dd);',
+            'if (h < uT || dd < 0.03 || h*dd < uT*0.5) discard;',
+            'diffuseColor.rgb = mix(vec3(0.010,0.008,0.007), vec3(0.075,0.055,0.042), uT*uT*(0.6+0.8*f.g));'].join('\n'));
+      };
+      var sm = new THREE.Mesh(cg, m); sm.frustumCulled = false; sm.renderOrder = 1 + i; head.add(sm);
+    })(i / N);
+
+    rig = criarRig(mesh, bones, wrap);
+    // wait for the textures so he doesn't appear grey
+    return new Promise(function (res) {
+      (function espera() { progress(75 + 25 * doneTex / Math.max(1, pend)); if (doneTex >= pend) res(); else setTimeout(espera, 100); })();
+    });
+  }).then(function () {
+    overlay.hidden = true; ready = true;
+  }).catch(fail);
 })();
 </script>
 
