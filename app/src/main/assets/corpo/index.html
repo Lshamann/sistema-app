@@ -478,6 +478,12 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
         }
       });
     });
+    // elbow hinge: the axis the forearm bends about
+    var COTOVELO = {};
+    ['l', 'r'].forEach(function (s) {
+      var ua = pm['lowerarm_' + s].clone().sub(pm['upperarm_' + s]), fa = pm['hand_' + s].clone().sub(pm['lowerarm_' + s]);
+      COTOVELO[s] = new THREE.Vector3().crossVectors(ua, fa).normalize().applyQuaternion(qm['lowerarm_' + s].clone().invert());
+    });
     var ANG = { 1: 42, 2: 58, 3: 40 }, ANGP = { 1: 10, 2: 26, 3: 34 };
     function mao(s, d, a) {
       for (var k = 1; k <= 3; k++) girar(d + '_0' + k + '_' + s, CURL[d + '_0' + k + '_' + s], (d === 'thumb' ? ANGP : ANG)[k] * a * (a < 0 ? 0.35 : 1));
@@ -501,9 +507,15 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
         var g = forcar || gesto, u = forcar ? tg : t - gT0;
         if (!forcar && gesto && u > (gesto === 'olhar' ? 5.6 : 5.0)) { gesto = null; proximo = t + 7 + Math.random() * 9; g = null; }
         // resting pose: arms down by the sides, elbows and fingers a little bent
-        girar('upperarm_l', [0, 1, 0], 37); girar('upperarm_r', [0, 1, 0], -37);
-        girar('upperarm_l', [0, 0, 1], -12); girar('upperarm_r', [0, 0, 1], 12);
-        girar('lowerarm_l', [0, 0, 1], 8); girar('lowerarm_r', [0, 0, 1], -8);
+        var UA = window.UA !== undefined ? window.UA : 26, UZ = window.UZ !== undefined ? window.UZ : 2, FA = window.FA !== undefined ? window.FA : -22;
+        girar('upperarm_l', [0, 1, 0], UA); girar('upperarm_r', [0, 1, 0], -UA);
+        girar('upperarm_l', [0, 0, 1], -UZ); girar('upperarm_r', [0, 0, 1], UZ);
+        girar('lowerarm_l', COTOVELO.l, -FA); girar('lowerarm_r', COTOVELO.r, -FA);
+        var FI = window.FI !== undefined ? window.FI : 8, PE = window.PE !== undefined ? window.PE : 4;
+        girar('lowerarm_l', [0, 1, 0], FI); girar('lowerarm_r', [0, 1, 0], -FI);
+        // feet a little apart, soles still flat on the floor
+        girar('thigh_l', [0, 1, 0], -PE); girar('thigh_r', [0, 1, 0], PE);
+        girar('foot_l', [0, 1, 0], PE); girar('foot_r', [0, 1, 0], -PE);
         // breathing: chest opens, shoulders rise and fall; the arms hang so they don't swing out
         var b = (1 - Math.cos(2 * Math.PI * t / 4.2)) / 2;
         girar('spine_03', [1, 0, 0], -0.6 * b); girar('spine_05', [1, 0, 0], -1.4 * b); girar('neck_01', [1, 0, 0], 1.6 * b);
