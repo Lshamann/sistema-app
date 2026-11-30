@@ -546,6 +546,16 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
   window.__arise = {
     pose: function (nome, t) { if (!rig) return false; rig.congelado = true; rig.animar(0, nome || 'nada', t || 0); return true; },
     girar: function (a) { setSpin(false); tween = null; velY = 0; rotY = a; },
+    posado: function () {
+      // posed body vertices and the pelvis matrix, both in the MetaHuman's own space (cm, z up)
+      var m = rig.mesh, w = m.parent; m.updateMatrixWorld(true);
+      var p = m.geometry.attributes.position, v = new THREE.Vector3(), out = new Float32Array(p.count * 3);
+      for (var i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); m.boneTransform(i, v); out[i * 3] = v.x; out[i * 3 + 1] = v.y; out[i * 3 + 2] = v.z; }
+      var pel = rig.bones.filter(function (b) { return b.name === 'pelvis'; })[0];
+      var M = new THREE.Matrix4().copy(w.matrixWorld).invert().multiply(pel.matrixWorld);
+      var u8 = new Uint8Array(out.buffer), s = ''; for (var k = 0; k < u8.length; k += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(k, k + 0x8000));
+      return { pos: btoa(s), pelvis: M.toArray() };
+    },
     camera: function (d, ly, lx) { camDist = d; lookY = ly; placeCamera(); if (lx) { camera.position.x = lx; camera.lookAt(lx, ly, 0); } }
   };
 
@@ -554,10 +564,10 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
     var total = O.bytes || 4e6;
     return Promise.all([
       get('mh-geo.txt', 'text', function (n) { progress(n / total * 70); }),
-      get('pelos.json', 'json'), get('casca.json', 'json')
+      get('pelos.json', 'json'), get('cabelo.json', 'json'), get('tanga.json', 'json')
     ]).then(function (r) { return [O].concat(r); });
   }).then(function (r) {
-    var O = r[0], PL = r[2], C = r[3];
+    var O = r[0], PL = r[2], CB = r[3], TG = r[4];
     progress(75);
     var u8 = bytes(r[1], Uint8Array), b = u8.buffer, nv = O.nv, o = 0;
     var pos = new Float32Array(b.slice(o, o + nv * 12)); o += nv * 12;
@@ -614,29 +624,41 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
       m.onBeforeCompile = function (sh) { sh.fragmentShader = sh.fragmentShader.replace('#include <alphamap_fragment>', 'diffuseColor.a *= smoothstep( 0.0, 0.45, texture2D( alphaMap, vUv ).a );'); };
       var hm = new THREE.Mesh(gg, m); hm.castShadow = true; hm.frustumCulled = false; head.add(hm);
     });
-    // short hair: 20 thin shells over the scalp, each one keeping only the coils that reach its height
-    var cg = new THREE.BufferGeometry();
-    cg.setAttribute('position', new THREE.BufferAttribute(bytes(C.pos), 3)); cg.setAttribute('normal', new THREE.BufferAttribute(bytes(C.nrm), 3));
-    cg.setAttribute('uv', new THREE.BufferAttribute(bytes(C.uv), 2)); cg.setAttribute('dens', new THREE.BufferAttribute(bytes(C.dens), 2));
-    cg.setIndex(new THREE.BufferAttribute(bytes(C.idx, Uint32Array), 1)); cg.applyMatrix4(paraCabeca);
-    var ft = tex('casca-fios.png'); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.minFilter = THREE.NearestMipmapNearestFilter; ft.magFilter = THREE.NearestFilter;
-    var N = 20;
-    for (var i = 1; i <= N; i++) (function (t) {
-      var m = new THREE.MeshStandardMaterial({ roughness: 0.75, metalness: 0, envMapIntensity: 0.2, alphaToCoverage: true });
-      m.onBeforeCompile = function (sh) {
-        sh.uniforms.uT = { value: t }; sh.uniforms.uFios = { value: ft };
-        sh.vertexShader = 'attribute vec2 dens; varying vec2 vDens; varying vec2 vUvC; uniform float uT;\n' + sh.vertexShader
-          .replace('#include <begin_vertex>', 'vec3 transformed = position + normal * uT * 0.5 * dens.x; vDens = dens; vUvC = uv;');
-        sh.fragmentShader = 'uniform float uT; uniform sampler2D uFios; varying vec2 vDens; varying vec2 vUvC;\n' + sh.fragmentShader
-          .replace('#include <alphatest_fragment>', [
-            'float dd = vDens.x;',
-            'vec4 f = texture2D(uFios, vUvC * 2.4);',
-            'float h = f.r * (0.55 + 0.45*dd);',
-            'if (h < uT || dd < 0.03 || h*dd < uT*0.5) discard;',
-            'diffuseColor.rgb = mix(vec3(0.010,0.008,0.007), vec3(0.075,0.055,0.042), uT*uT*(0.6+0.8*f.g));'].join('\n'));
-      };
-      var sm = new THREE.Mesh(cg, m); sm.frustumCulled = false; sm.renderOrder = 1 + i; head.add(sm);
-    })(i / N);
+    // short hair: thousands of little tufts (cards) planted on the scalp, each carrying a few coily strands
+    var cf = tex('cabelo-fios.png', 1);
+    var K = bytes(CB.tufos), nt = CB.n, hp = new Float32Array(nt * 12), hn = new Float32Array(nt * 12), hu = new Float32Array(nt * 8), ha = new Float32Array(nt * 4), hi = new Uint32Array(nt * 6);
+    for (var t = 0; t < nt; t++) {
+      var o = t * 15, L = K[o + 12], Wd = K[o + 13], cell = K[o + 14], u0 = (cell % 4) / 4, v0 = Math.floor(cell / 4) / 4;
+      var cs = [[-0.5, 0, u0, v0, 0], [0.5, 0, u0 + 0.25, v0, 0], [0.5, 1, u0 + 0.25, v0 + 0.25, 1], [-0.5, 1, u0, v0 + 0.25, 1]];
+      for (var c = 0; c < 4; c++) {
+        var a = cs[c][0] * Wd, e = cs[c][1] * L, vi = t * 4 + c;
+        for (var k = 0; k < 3; k++) { hp[vi * 3 + k] = K[o + k] + K[o + 3 + k] * a + K[o + 6 + k] * e; hn[vi * 3 + k] = K[o + 9 + k]; }
+        hu[vi * 2] = cs[c][2]; hu[vi * 2 + 1] = cs[c][3]; ha[vi] = cs[c][4];
+      }
+      hi.set([t * 4, t * 4 + 1, t * 4 + 2, t * 4, t * 4 + 2, t * 4 + 3], t * 6);
+    }
+    var hg = new THREE.BufferGeometry();
+    hg.setAttribute('position', new THREE.BufferAttribute(hp, 3)); hg.setAttribute('normal', new THREE.BufferAttribute(hn, 3));
+    hg.setAttribute('uv', new THREE.BufferAttribute(hu, 2)); hg.setAttribute('alt', new THREE.BufferAttribute(ha, 1));
+    hg.setIndex(new THREE.BufferAttribute(hi, 1)); hg.applyMatrix4(paraCabeca);
+    var hm = new THREE.MeshStandardMaterial({ map: cf, alphaMap: cf, alphaToCoverage: true, alphaTest: 0.25, side: THREE.DoubleSide, roughness: 0.62, metalness: 0, envMapIntensity: 0.35 });
+    hm.onBeforeCompile = function (sh) {
+      sh.vertexShader = 'attribute float alt; varying float vAlt;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAlt = alt;');
+      sh.fragmentShader = 'varying float vAlt;\n' + sh.fragmentShader
+        .replace('#include <alphamap_fragment>', 'diffuseColor.a *= smoothstep( 0.0, 0.5, texture2D( alphaMap, vUv ).a );')
+        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(0.35, 1.25, vAlt);');
+    };
+    var hmesh = new THREE.Mesh(hg, hm); hmesh.frustumCulled = false; hmesh.castShadow = true; head.add(hmesh);
+
+    // tribal loincloth: the cloth from the first hunter, fitted over his hips and carried by the pelvis
+    var pelvis = bones.filter(function (x) { return x.name === 'pelvis'; })[0];
+    var tg = new THREE.BufferGeometry();
+    tg.setAttribute('position', new THREE.BufferAttribute(bytes(TG.pos), 3)); tg.setAttribute('normal', new THREE.BufferAttribute(bytes(TG.nrm), 3));
+    tg.setAttribute('uv', new THREE.BufferAttribute(bytes(TG.uv), 2)); tg.setIndex(new THREE.BufferAttribute(bytes(TG.idx, Uint32Array), 1));
+    var tc = tex('tanga-cor.jpg', 1); tc.flipY = false; var tr = tex('tanga-relevo.jpg'); tr.flipY = false;
+    var tmat = new THREE.MeshStandardMaterial({ map: tc, normalMap: tr, normalScale: new THREE.Vector2(0.9, -0.9), roughness: 0.92, metalness: 0, envMapIntensity: 0.5, side: THREE.DoubleSide, color: new THREE.Color(0.78, 0.74, 0.7) });
+    var tmesh = new THREE.Mesh(tg, tmat); tmesh.castShadow = true; tmesh.receiveShadow = true; tmesh.frustumCulled = false;
+    pelvis.add(tmesh);
 
     rig = criarRig(mesh, bones, wrap);
     // wait for the textures so he doesn't appear grey
