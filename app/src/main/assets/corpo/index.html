@@ -73,6 +73,11 @@ h1 { margin: 4px 0 0; font-family: var(--display); font-weight: 700; font-size: 
 .icon-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+.acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.acts .icon-btn { width: 100%; justify-content: flex-start; padding: 0 12px; font-size: 12px; }
+.acts .icon-btn b { color: var(--accent); font-weight: 700; }
+.acts .icon-btn[disabled] { opacity: .45; cursor: default; }
+.acts .icon-btn.on { border-color: var(--accent); color: var(--accent); }
 .panel { border: 1px solid var(--line); background: var(--panel); padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
 .panel h2 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 13px; letter-spacing: 3px; color: var(--muted); }
 .note { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0; }
@@ -118,6 +123,19 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
       </button>
     </div>
   </div>
+
+  <section class="panel">
+    <h2>AÇÕES</h2>
+    <div class="acts" id="acts">
+      <button class="icon-btn" type="button" data-a="flexionar" disabled><b>›</b> Flexionar</button>
+      <button class="icon-btn" type="button" data-a="treinar" disabled><b>›</b> Desenvolvimento</button>
+      <button class="icon-btn" type="button" data-a="alongar" disabled><b>›</b> Espreguiçar</button>
+      <button class="icon-btn" type="button" data-a="coçar" disabled><b>›</b> Coçar a cabeça</button>
+      <button class="icon-btn" type="button" data-a="olhar" disabled><b>›</b> Olhar em volta</button>
+      <button class="icon-btn" type="button" data-a="ombros" disabled><b>›</b> Dar de ombros</button>
+    </div>
+    <p class="note">Parado, ele faz um destes gestos sozinho de vez em quando.</p>
+  </section>
 
   <div class="legend">
     <span><i style="background: var(--low)"></i>Carga leve</span>
@@ -262,7 +280,7 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
     linesSvg.appendChild(line); linesSvg.appendChild(dot);
     items.push({ name: name, pos: new THREE.Vector3(a[1], a[2], a[3]), nrm: new THREE.Vector3(a[4], a[5], a[6]).normalize(), el: el, line: line, dot: dot, cur: null, curLeft: null, alpha: 0 });
   });
-  var wp = new THREE.Vector3(), wn = new THREE.Vector3(), toCam = new THREE.Vector3();
+  var wp = new THREE.Vector3(), wn = new THREE.Vector3(), toCam = new THREE.Vector3(), tmpM = new THREE.Matrix4(), rig = null;
   function layoutCol(list, Hh) {
     list.sort(function (a, b) { return a.sy - b.sy; });
     var gap = LBL_H + 4, top = 8, bottom = Hh - LBL_H - 56, prev = -1e9;
@@ -276,8 +294,14 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
     var W = vp.clientWidth, Hh = vp.clientHeight, left = [], right = [];
     turntable.updateMatrixWorld(true);
     items.forEach(function (it) {
-      wp.copy(it.pos); turntable.localToWorld(wp);
-      wn.copy(it.nrm).applyQuaternion(turntable.quaternion);
+      if (rig) {
+        var b = rig.bones[it.osso];
+        tmpM.multiplyMatrices(b.matrixWorld, rig.mesh.skeleton.boneInverses[it.osso]).multiply(rig.mesh.bindMatrix);
+        wp.copy(it.pos).applyMatrix4(tmpM); wn.copy(it.nrm).transformDirection(tmpM);
+      } else {
+        wp.copy(it.pos); turntable.localToWorld(wp);
+        wn.copy(it.nrm).applyQuaternion(turntable.quaternion);
+      }
       toCam.copy(camera.position).sub(wp).normalize();
       var target = showLabels ? Math.max(0, Math.min(1, (wn.dot(toCam) - 0.35) / 0.3)) : 0;
       it.alpha += (target - it.alpha) * Math.min(1, dt * 10);
@@ -376,6 +400,13 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
     }
     turntable.rotation.y = rotY;
     breath.value = reduced ? 0 : Math.sin(time * 2 * Math.PI / 4.2);
+    if (rig) {
+      if (!reduced && !rig.congelado && time > rig.proximo && !(rig.atual && rig.atual.isRunning())) {
+        var lista = GESTOS.filter(function (n) { return n !== rig.ultimo; });
+        tocar(lista[Math.floor(Math.random() * lista.length)]);
+      }
+      if (!rig.congelado) { rig.mixer.update(dt); rig.auxiliares(); }
+    }
     turntable.position.y = reduced ? 0 : 0.0;
     ring.material.opacity = 0.55 + Math.sin(time * 1.7) * 0.15;
     ring2.scale.setScalar(1 + ((time * 0.4) % 1) * 0.35);
@@ -387,19 +418,19 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
   resize();
   requestAnimationFrame(frame);
 
-  // ---------- the model: geometry packed as base64 text, textures as JPG ----------
-  var GEO = {"respira":1,"nv": 173169, "ni": 856317, "min": [-0.34896, 0.0, -0.32636], "range": [0.69792, 1.897253, 0.652721]};
+  // ---------- the model: geometry + skin packed as base64 text in parts, textures as JPG ----------
+  var GEO = null;
   function progress(pct) {
     pct = Math.max(0, Math.min(100, Math.round(pct)));
     ovText.textContent = '[SISTEMA] CARREGANDO CAÇADOR… ' + pct + '%';
     ovBar.style.width = pct + '%';
   }
   function fail() { ovText.textContent = 'Não foi possível carregar o personagem.'; ovBar.parentNode.hidden = true; }
-  function loadText(url) {
+  function loadAux(url, type, onprog) {
     return new Promise(function (res, rej) {
-      var x = new XMLHttpRequest(); x.open('GET', url); x.responseType = 'text';
-      x.onprogress = function (e) { progress((e.loaded / (e.lengthComputable ? e.total : 7799512)) * 85); };
-      x.onload = function () { x.status < 400 ? res(x.responseText) : rej(); };
+      var x = new XMLHttpRequest(); x.open('GET', url); x.responseType = type;
+      if (onprog) x.onprogress = function (e) { onprog(e.loaded); };
+      x.onload = function () { x.status < 400 ? res(x.response) : rej(); };
       x.onerror = rej; x.send();
     });
   }
@@ -414,46 +445,152 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
       }, undefined, rej);
     });
   }
+  function loadParts() {
+    var feito = [], partes = [];
+    for (var i = 0; i < GEO.partes; i++) (function (i) {
+      feito[i] = 0;
+      partes.push(loadAux('cacador-' + (i + 1) + '.txt', 'text', function (n) {
+        feito[i] = n; progress(feito.reduce(function (a, b) { return a + b; }, 0) / GEO.bytes * 85);
+      }));
+    })(i);
+    return Promise.all(partes).then(function (p) { return p.join(''); });
+  }
+  // positions, normals, uvs, triangles, breathing weight and skin (4 bones per vertex)
   function decode(b64) {
     var bin = atob(b64), n = bin.length, u8 = new Uint8Array(n);
     for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+    bin = null;
     var buf = u8.buffer, nv = GEO.nv, off = 0;
     var qp = new Uint16Array(buf, off, nv * 3); off += nv * 6;
     var qn = new Int8Array(buf, off, nv * 4); off += nv * 4;
     var qu = new Uint16Array(buf, off, nv * 2); off += nv * 4;
-    var idx = new Uint32Array(buf.slice(off, off + GEO.ni * 4));
-    var resp = GEO.respira ? new Uint8Array(buf, off + GEO.ni * 4, nv) : null;
-    var pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
+    var idx = new Uint32Array(buf.slice(off, off + GEO.ni * 4)); off += GEO.ni * 4;
+    var resp = new Uint8Array(buf, off, nv); off += nv;
+    var si8 = new Uint8Array(buf, off, nv * 4); off += nv * 4;
+    var sw8 = new Uint8Array(buf, off, nv * 4);
+    var pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), peso = new Float32Array(nv);
+    var si = new Uint16Array(nv * 4), sw = new Float32Array(nv * 4);
     for (var v = 0; v < nv; v++) {
       for (var k = 0; k < 3; k++) {
         pos[v * 3 + k] = GEO.min[k] + qp[v * 3 + k] / 65535 * GEO.range[k];
         nrm[v * 3 + k] = qn[v * 4 + k] / 127;
       }
       uv[v * 2] = qu[v * 2] / 65535; uv[v * 2 + 1] = qu[v * 2 + 1] / 65535;
+      peso[v] = resp[v] / 255;
     }
+    for (var j = 0; j < nv * 4; j++) { si[j] = si8[j]; sw[j] = sw8[j] / 255; }
     var g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     g.setIndex(new THREE.BufferAttribute(idx, 1));
-    var peso = new Float32Array(nv);
-    if (resp) for (var r = 0; r < nv; r++) peso[r] = resp[r] / 255;
     g.setAttribute('aRespira', new THREE.BufferAttribute(peso, 1));
+    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
+    g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
     g.computeBoundingSphere();
     return g;
   }
-  Promise.all([loadText('cacador-geo.txt'), loadTex('pele-cor.jpg', true), loadTex('pele-aspereza.jpg', false), loadTex('pele-relevo.jpg', false)])
+
+  // ---------- skeleton and animations ----------
+  // 52 bones: body, jaw, toes and three per finger. Bones and clips are written in the body's own frame
+  // (it stands turned ~40° in the scene), so they are rotated into place here.
+  // Every clip is a layer on top of the rest pose: "parado" (a captured idle) and "respirar" always run,
+  // gestures are added over them and fade in and out by themselves.
+  function montarEsqueleto(mat, geo, O) {
+    var qR = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -O.angulo), qRi = qR.clone().invert();
+    function mundo(p) { return new THREE.Vector3(p[0], p[1], p[2]).applyQuaternion(qR); }
+    var bones = O.nomes.map(function (n, i) {
+      var b = new THREE.Bone(); b.name = n;
+      var p = O.pais[i];
+      b.position.copy(p < 0 ? mundo(O.pos[i]) : mundo(O.pos[i]).sub(mundo(O.pos[p])));
+      return b;
+    });
+    bones.forEach(function (b, i) { if (O.pais[i] >= 0) bones[O.pais[i]].add(b); });
+    var mesh = new THREE.SkinnedMesh(geo, mat);
+    mesh.add(bones[0]);
+    mesh.bind(new THREE.Skeleton(bones));
+    var mixer = new THREE.AnimationMixer(mesh), acoes = {}, q = new THREE.Quaternion();
+    Object.keys(O.clipes).forEach(function (nome) {
+      var c = O.clipes[nome], tracks = [];
+      Object.keys(c.q).forEach(function (osso) {
+        var v = c.q[osso].slice();
+        for (var j = 0; j < v.length; j += 4) {
+          q.set(v[j], v[j + 1], v[j + 2], v[j + 3]).premultiply(qR).multiply(qRi);
+          v[j] = q.x; v[j + 1] = q.y; v[j + 2] = q.z; v[j + 3] = q.w;
+        }
+        tracks.push(new THREE.QuaternionKeyframeTrack(osso + '.quaternion', c.t, v));
+      });
+      var a = mixer.clipAction(new THREE.AnimationClip(nome, c.dur, tracks, THREE.AdditiveAnimationBlendMode));
+      if (!c.loop) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = false; }
+      acoes[nome] = a;
+    });
+    // shoulder helpers: sit on the shoulder joint and turn half as much as the upper arm, so the armpit skin
+    // bends over two half-turns instead of one big one (no "wing" when the arm goes up)
+    var aux = (O.auxiliares || []).map(function (a) { return { b: bones[a[0]], src: bones[a[1]], f: a[2] }; });
+    var ID = new THREE.Quaternion();
+    function auxiliares() { aux.forEach(function (a) { a.b.quaternion.copy(ID).slerp(a.src.quaternion, a.f); }); }
+    return { mesh: mesh, bones: bones, mixer: mixer, acoes: acoes, auxiliares: auxiliares, atual: null, ultimo: null, proximo: 6, congelado: false };
+  }
+  var GESTOS = ['flexionar', 'alongar', 'coçar', 'treinar', 'olhar', 'ombros'];
+  var actsEl = document.getElementById('acts');
+  function marcar() {
+    Array.prototype.forEach.call(actsEl.querySelectorAll('button'), function (b) {
+      b.classList.toggle('on', !!(rig && rig.atual === rig.acoes[b.dataset.a] && rig.atual.isRunning()));
+    });
+  }
+  function tocar(nome) {
+    var a = rig && rig.acoes[nome]; if (!a) return;
+    if (rig.atual && rig.atual !== a && rig.atual.isRunning()) rig.atual.fadeOut(0.4);
+    a.reset(); a.setEffectiveWeight(1); a.play();
+    if (rig.atual && rig.atual !== a && rig.atual.isRunning()) a.fadeIn(0.4);
+    rig.atual = a; rig.ultimo = nome;
+    rig.proximo = (performance.now() - t0) / 1000 + a.getClip().duration + 8 + Math.random() * 8;
+    marcar();
+  }
+  actsEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (b && !b.disabled) tocar(b.dataset.a);
+  });
+  // for checking poses: __arise.pose('flexionar', 1.2)
+  window.__arise = {
+    pose: function (nome, t, tParado) {
+      if (!rig) return false;
+      rig.congelado = true; rig.mixer.stopAllAction();
+      ['parado', 'respirar'].forEach(function (n) { var a = rig.acoes[n]; a.reset(); a.play(); a.time = tParado || 0; });
+      if (nome) { var a = rig.acoes[nome]; a.reset(); a.play(); a.time = t; }
+      rig.mixer.update(0); rig.auxiliares(); return true;
+    },
+    girar: function (a) { setSpin(false); tween = null; velY = 0; rotY = a; },
+    camera: function (d, ly) { camDist = d; lookY = ly; placeCamera(); }
+  };
+
+  var texturas = Promise.all([loadTex('pele-cor.jpg', true), loadTex('pele-aspereza.jpg', false), loadTex('pele-relevo.jpg', false)]);
+  loadAux('ossos.json', 'json')
+    .then(function (O) {
+      GEO = O.geo;
+      return Promise.all([loadParts(), texturas]).then(function (r) { return [O, r[0], r[1]]; });
+    })
     .then(function (r) {
-      progress(92);
-      var geo = decode(r[0]);
+      progress(90);
+      var O = r[0], tex = r[2];
+      return new Promise(function (res) { setTimeout(function () { res([O, decode(r[1]), tex]); }, 30); });
+    })
+    .then(function (r) {
+      var O = r[0], geo = r[1], tex = r[2];
+      progress(97);
       var mat = new THREE.MeshStandardMaterial({
-        map: r[1], roughnessMap: r[2], normalMap: r[3], normalScale: new THREE.Vector2(0.9, -0.9),
+        map: tex[0], roughnessMap: tex[1], normalMap: tex[2], normalScale: new THREE.Vector2(0.9, -0.9),
         metalness: 0, roughness: 1, envMapIntensity: 0.85, side: THREE.DoubleSide
       });
       addBreathing(mat);
-      var mesh = new THREE.Mesh(geo, mat);
+      rig = montarEsqueleto(mat, geo, O);
+      items.forEach(function (it, i) { it.osso = O.ancoras[i]; });
+      var mesh = rig.mesh;
       mesh.castShadow = true; mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
       turntable.add(mesh);
+      if (!reduced) { rig.acoes.parado.play(); rig.acoes.respirar.play(); }
+      rig.mixer.addEventListener('finished', function () { marcar(); });
+      Array.prototype.forEach.call(actsEl.querySelectorAll('button'), function (b) { b.disabled = false; });
       overlay.hidden = true; ready = true;
     })
     .catch(fail);
