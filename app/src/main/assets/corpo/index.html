@@ -596,7 +596,7 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
     g.setIndex(new THREE.BufferAttribute(idx, 1));
     // one material for the whole warrior: his skin, the cloth and the necklace all live in the same texture
     var mat = pele(new THREE.MeshPhysicalMaterial({ ior: 1.4, specularIntensity: 0.9, map: tex('g-cor.jpg', 1), normalMap: tex('g-relevo.jpg'),
-      normalScale: new THREE.Vector2(0.45, 0.45), roughnessMap: tex('g-rug.jpg'), roughness: 0.72, metalness: 0, envMapIntensity: 0.7,
+      normalScale: new THREE.Vector2(0.45, 0.45), roughnessMap: tex('g-rug.jpg'), roughness: 1, metalness: 0, envMapIntensity: 0.7, side: THREE.DoubleSide,
       color: new THREE.Color(0.84, 0.85, 0.9) }), 0.12);
     var bones = O.ossos.map(function (d) { var bn = new THREE.Bone(); bn.name = d.n; new THREE.Matrix4().fromArray(d.m).decompose(bn.position, bn.quaternion, bn.scale); return bn; });
     O.ossos.forEach(function (d, i) { if (d.p >= 0) bones[d.p].add(bones[i]); });
