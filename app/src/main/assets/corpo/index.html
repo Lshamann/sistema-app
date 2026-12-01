@@ -513,6 +513,9 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
         // resting pose: arms down by the sides, elbows and fingers a little bent
         // the old hunter's stance (retargeted from the first model): weight on wide legs, arms loose by the thighs
         Object.keys(POSE).forEach(function (n) { if (B[n]) B[n].quaternion.multiply(POSE[n]); });
+        // the warrior is bulkier than the MetaHuman: arms a bit further from the body so they don't squash the chest and lats
+        var ABRE = window.ABRE !== undefined ? window.ABRE : 12;
+        girar('upperarm_l', [0, 1, 0], -ABRE); girar('upperarm_r', [0, 1, 0], ABRE);
         // stands turned three-quarters like the hunter did, with the head turned back toward the viewer
         if (B.pelvis && GIRO) { girar('pelvis', [0, 0, 1], GIRO); girar('neck_01', [0, 0, 1], -GIRO * 0.3); girar('head', [0, 0, 1], -GIRO * 0.25); }
         // breathing: chest opens, shoulders rise and fall; the arms hang so they don't swing out
