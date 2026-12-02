@@ -177,7 +177,7 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
   if (typeof THREE === 'undefined') { ovText.textContent = 'Não foi possível carregar o 3D neste aparelho.'; return; }
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // [muscle, x, y, z, normal x, y, z]: points on the model's surface, in metres, feet at y = 0
+  // [muscle, x, y, z, normal x, y, z, bone]: points on the skin in the skeleton's own space (cm, z up), and the bone that carries them
   var ANCH = [["Trapézio", -9.58, 2.79, 157.61, -0.39, -0.544, 0.743, 5], ["Ombros", -25.17, 4.78, 142.05, -0.824, -0.518, 0.229, 265], ["Peitoral", 10.27, -15.35, 138.22, 0.228, -0.827, -0.515, 275], ["Bíceps", 25.88, -6.62, 134.6, 0.195, -0.967, 0.163, 134], ["Abdômen", -0.13, -13.69, 117.27, -0.0, -0.999, 0.046, 3], ["Antebraços", -36.76, 6.75, 110.84, 0.252, -0.885, 0.392, 257], ["Quadríceps", 16.03, -14.51, 68.8, 0.184, -0.954, -0.237, 334], ["Canelas", -17.17, 5.9, 31.09, 0.198, -0.973, -0.122, 294], ["Panturrilhas", 28.26, 1.06, 37.14, 0.997, 0.06, -0.05, 325], ["Trapézio", 2.14, 14.43, 149.6, 0.0, 0.987, 0.161, 5], ["Ombros", 26.62, 6.4, 143.9, 0.773, 0.583, 0.25, 134], ["Dorsais", -11.82, 10.34, 125.18, -0.549, 0.75, -0.369, 4], ["Tríceps", -22.43, 19.55, 134.72, -0.374, 0.927, 0.037, 267], ["Lombar", 0.57, 11.77, 105.7, -0.0, 0.948, 0.319, 1], ["Antebraços", 38.51, 3.91, 114.77, 0.528, 0.772, -0.355, 126], ["Glúteos", 8.43, 11.2, 91.05, 0.066, 0.924, -0.376, 339], ["Posteriores", 16.57, 4.19, 55.46, 0.065, 0.983, 0.172, 329], ["Panturrilhas", -14.66, 18.42, 38.53, 0.119, 0.991, -0.054, 293]];
 
   // ---------- renderer and stage ----------
@@ -250,7 +250,7 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
     var dot = document.createElementNS(svgNS, 'circle');
     dot.setAttribute('r', '4'); dot.setAttribute('fill', c); dot.setAttribute('stroke', '#080B13'); dot.setAttribute('stroke-width', '1.5'); dot.setAttribute('opacity', '0');
     linesSvg.appendChild(line); linesSvg.appendChild(dot);
-    items.push({ name: name, pos: new THREE.Vector3(a[1], a[2], a[3]), nrm: new THREE.Vector3(a[4], a[5], a[6]).normalize(), el: el, line: line, dot: dot, cur: null, curLeft: null, alpha: 0 });
+    items.push({ name: name, osso: a[7], pos: new THREE.Vector3(a[1], a[2], a[3]), nrm: new THREE.Vector3(a[4], a[5], a[6]).normalize(), el: el, line: line, dot: dot, cur: null, curLeft: null, alpha: 0 });
   });
   var wp = new THREE.Vector3(), wn = new THREE.Vector3(), toCam = new THREE.Vector3(), tmpM = new THREE.Matrix4(), rig = null;
   function layoutCol(list, Hh) {
