@@ -421,6 +421,7 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
     m.onBeforeCompile = function (sh) {
       sh.uniforms.uPoros = { value: POROS };
       sh.fragmentShader = 'uniform sampler2D uPoros;\n' + sh.fragmentShader
+        .replace('#include <map_fragment>', '#include <map_fragment>\n' + (m.userData.recorte ? 'if (texture2D(roughnessMap, vUv).b > 0.5) discard;' : ''))
         .replace('#include <normal_fragment_maps>', [
           '#include <normal_fragment_maps>',
           'vec3 dN = texture2D(uPoros, vUv*40.0).xyz*2.0-1.0; dN.xy *= ' + kp.toFixed(2) + ';',
@@ -485,6 +486,12 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
       var ua = pm['lowerarm_' + s].clone().sub(pm['upperarm_' + s]), fa = pm['hand_' + s].clone().sub(pm['lowerarm_' + s]);
       COTOVELO[s] = new THREE.Vector3().crossVectors(ua, fa).normalize().applyQuaternion(qm['lowerarm_' + s].clone().invert());
     });
+    // twist axes: along the upper arm and along the forearm, in each bone's own space
+    var TORC = {}, TORCA = {};
+    ['l', 'r'].forEach(function (s) {
+      TORC[s] = B['lowerarm_' + s].position.clone().normalize();
+      TORCA[s] = B['hand_' + s].position.clone().normalize();
+    });
     var ANG = { 1: 42, 2: 58, 3: 40 }, ANGP = { 1: 10, 2: 26, 3: 34 };
     function mao(s, d, a) {
       for (var k = 1; k <= 3; k++) girar(d + '_0' + k + '_' + s, CURL[d + '_0' + k + '_' + s], (d === 'thumb' ? ANGP : ANG)[k] * a * (a < 0 ? 0.35 : 1));
@@ -501,21 +508,36 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
       return ch[ch.length - 1][1];
     }
     var OLHAR = [[0, 0], [1.1, 1], [2.2, 1], [3.4, -1], [4.5, -1], [5.6, 0]];
-    var gesto = null, gT0 = 0, proximo = 5, ultimo = null;
+    var gesto = null, gT0 = 0, proximo = 4, ultimo = null, lado = 'r', DUR = { olhar: 5.6, maos: 5.0, punho: 5.2 };
     var ORD = { index: 0, middle: 1, ring: 2, pinky: 3, thumb: 0.5 };
     var rig = {
       mesh: mesh, bones: bones, congelado: false,
       animar: function (t, forcar, tg) {
         bones.forEach(function (b) { b.quaternion.copy(b.userData.q0); });
-        if (!forcar && !gesto && t > proximo) { gesto = ultimo === 'olhar' ? 'maos' : (Math.random() < 0.5 ? 'olhar' : 'maos'); gT0 = t; ultimo = gesto; }
+        if (!forcar && !gesto && t > proximo) {
+          var op = ['olhar', 'maos', 'punho'].filter(function (x) { return x !== ultimo; });
+          gesto = op[Math.floor(Math.random() * op.length)]; gT0 = t; ultimo = gesto; lado = Math.random() < 0.5 ? 'l' : 'r';
+        }
         var g = forcar || gesto, u = forcar ? tg : t - gT0;
-        if (!forcar && gesto && u > (gesto === 'olhar' ? 5.6 : 5.0)) { gesto = null; proximo = t + 7 + Math.random() * 9; g = null; }
+        if (!forcar && gesto && u > DUR[gesto]) { gesto = null; proximo = t + 4 + Math.random() * 6; g = null; }
         // resting pose: arms down by the sides, elbows and fingers a little bent
         // the old hunter's stance (retargeted from the first model): weight on wide legs, arms loose by the thighs
         Object.keys(POSE).forEach(function (n) { if (B[n]) B[n].quaternion.multiply(POSE[n]); });
         // the warrior is bulkier than the MetaHuman: arms a bit further from the body so they don't squash the chest and lats
         var ABRE = window.ABRE !== undefined ? window.ABRE : 12;
         girar('upperarm_l', [0, 1, 0], -ABRE); girar('upperarm_r', [0, 1, 0], ABRE);
+        // arms never quite still: elbows soft, a slow settle of the shoulders, a little swing and twist
+        var DOBRA = window.DOBRA !== undefined ? window.DOBRA : 14;
+        var aperto = { l: 0, r: 0 };
+        if (g === 'punho') aperto[forcar ? 'r' : lado] = curva([[0, 0], [0.5, 1], [1.2, 1.15], [2.6, 1.25], [3.4, 1], [4.4, 0], [5.2, 0]], u);
+        ['l', 'r'].forEach(function (s, si) {
+          var sg = s === 'l' ? 1 : -1, ph = si * 2.1, ap = aperto[s];
+          girar('lowerarm_' + s, COTOVELO[s], (DOBRA + 3 * Math.sin(t * 0.31 + ph) + 9 * ap) * (window.SINAL_COT || 1));
+          girar('upperarm_' + s, TORC[s], sg * (4 * Math.sin(t * 0.17 + ph) + 3 * ap));
+          girar('lowerarm_' + s, TORCA[s], sg * 10 * ap);
+          girar('upperarm_' + s, [1, 0, 0], 1.8 * Math.sin(t * 0.23 + ph + 1));
+          girar('clavicle_' + s, [0, 1, 0], -sg * (1.2 * Math.sin(t * 0.13 + ph) + 1.5 * ap));
+        });
         // stands turned three-quarters like the hunter did, with the head turned back toward the viewer
         if (B.pelvis && GIRO) { girar('pelvis', [0, 0, 1], GIRO); girar('neck_01', [0, 0, 1], -GIRO * 0.3); girar('head', [0, 0, 1], -GIRO * 0.25); }
         // breathing: chest opens, shoulders rise and fall; the arms hang so they don't swing out
@@ -534,6 +556,7 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
         ['l', 'r'].forEach(function (s, si) {
           DEDOS.forEach(function (d) {
             var a = relax;
+            if (aperto[s] > 0) a = Math.max(relax, aperto[s]);
             if (g === 'maos') {
               var o = ORD[d], ab = 0.13 * o, fe = d === 'thumb' ? 0.55 : 0.13 * (3 - o), uu = u - si * 0.28;
               a = curva([[0, relax], [0.35 + ab, relax], [0.95 + ab, -1], [1.7, -1], [2.05 + fe, 1], [3.0 + fe * 0.5, 1], [3.35 + ab, 0.55], [3.7 + ab, 1], [4.6 + fe * 0.4, relax]], uu);
@@ -571,10 +594,12 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
       lido[k] = 0;
       ps.push(get('g-geo-' + (k + 1) + '.txt', 'text', function (n) { lido[k] = n; progress(lido.reduce(function (a, b) { return a + b; }, 0) / total * 70); }));
     })(k);
+    ps.push(get('olhos.json', 'json'));
     return Promise.all(ps).then(function (t) {
+      var OL = t.pop();
       var us = t.map(function (x) { return bytes(x, Uint8Array); }), n = us.reduce(function (a, u) { return a + u.length; }, 0), all = new Uint8Array(n), o = 0;
       us.forEach(function (u) { all.set(u, o); o += u.length; });
-      return [O, all];
+      return [O, all, OL];
     });
   }).then(function (r) {
     var O = r[0];
@@ -595,9 +620,10 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
     g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
     g.setIndex(new THREE.BufferAttribute(idx, 1));
     // one material for the whole warrior: his skin, the cloth and the necklace all live in the same texture
-    var mat = pele(new THREE.MeshPhysicalMaterial({ ior: 1.4, specularIntensity: 0.9, map: tex('g-cor.jpg', 1), normalMap: tex('g-relevo.jpg'),
-      normalScale: new THREE.Vector2(0.45, 0.45), roughnessMap: tex('g-rug.jpg'), roughness: 1, metalness: 0, envMapIntensity: 0.7, side: THREE.DoubleSide,
-      color: new THREE.Color(0.84, 0.85, 0.9) }), 0.12);
+    var matBase = new THREE.MeshPhysicalMaterial({ ior: 1.4, specularIntensity: 0.9, map: tex('g-cor.jpg', 1), normalMap: tex('g-relevo.jpg'),
+      normalScale: new THREE.Vector2(0.45, 0.45), roughnessMap: tex('g-rug.png'), roughness: 1, metalness: 0, envMapIntensity: 0.7, side: THREE.DoubleSide,
+      color: new THREE.Color(0.84, 0.85, 0.9) });
+    matBase.userData.recorte = true; var mat = pele(matBase, 0.12);
     var bones = O.ossos.map(function (d) { var bn = new THREE.Bone(); bn.name = d.n; new THREE.Matrix4().fromArray(d.m).decompose(bn.position, bn.quaternion, bn.scale); return bn; });
     O.ossos.forEach(function (d, i) { if (d.p >= 0) bones[d.p].add(bones[i]); });
     var invs = O.ossos.map(function (d) { return new THREE.Matrix4().fromArray(d.i); });
@@ -608,6 +634,19 @@ html, body { margin: 0; } body { font-size: 14px; } img { max-width: 100%; } [hi
     // the skeleton is in centimetres with z up; the stage is in metres with y up
     var wrap = new THREE.Group(); wrap.rotation.x = -Math.PI / 2; wrap.scale.setScalar(0.01); wrap.add(mesh); turntable.add(wrap);
     scene.updateMatrixWorld(true);
+    // real eyes: the MetaHuman eyeballs sit behind the warrior's lids; his painted eyes are cut out of the skin
+    var head = bones.filter(function (x) { return x.name === 'head'; })[0];
+    var paraCabeca = new THREE.Matrix4().copy(head.matrixWorld).invert().multiply(wrap.matrixWorld);
+    var OL = r[2], og = new THREE.BufferGeometry();
+    og.setAttribute('position', new THREE.BufferAttribute(bytes(OL.pos), 3)); og.setAttribute('normal', new THREE.BufferAttribute(bytes(OL.nrm), 3));
+    og.setAttribute('uv', new THREE.BufferAttribute(bytes(OL.uv), 2)); og.setIndex(new THREE.BufferAttribute(bytes(OL.idx, Uint32Array), 1));
+    og.applyMatrix4(paraCabeca);
+    var omat = new THREE.MeshPhysicalMaterial({ map: tex('olhos-cor.jpg', 1), roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.2 });
+    omat.onBeforeCompile = function (sh) {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>',
+        'vec2 cO=vUv-0.5; float rO=length(cO); vec4 sampledDiffuseColor=texture2D(map,0.5+cO*1.25); float irisM=1.0-smoothstep(0.105,0.135,rO*1.25); sampledDiffuseColor.rgb*=mix(1.0,0.55,irisM); sampledDiffuseColor.rgb=mix(sampledDiffuseColor.rgb, vec3(0.62,0.52,0.44), (1.0-irisM)*smoothstep(0.13,0.2,rO*1.25)*0.85); diffuseColor*=sampledDiffuseColor*vec4(mix(vec3(0.30,0.27,0.24), vec3(0.6), irisM),1.0);');
+    };
+    var omesh = new THREE.Mesh(og, omat); omesh.receiveShadow = true; head.add(omesh);
     rig = criarRig(mesh, bones, wrap);
     // wait for the textures so he doesn't appear grey
     return new Promise(function (res) {
