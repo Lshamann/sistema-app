@@ -33,6 +33,7 @@ enum class Equip(val rotulo: String, val soAcademia: Boolean = false) {
     KETTLEBELL("Kettlebell"),
     CORDA("Corda de pular"),
     BICICLETA("Bicicleta ergométrica"),
+    HAND_GRIP("Hand grip"),
     ESTEIRA("Esteira"),
     BARRA_ANILHAS("Barra e anilhas", true),
     MAQUINAS("Máquinas", true),
@@ -41,6 +42,28 @@ enum class Equip(val rotulo: String, val soAcademia: Boolean = false) {
 
 @Serializable
 enum class Tipo { FORCA, CARDIO, MOBILIDADE }
+
+/** Treino intervalado (bicicleta, por exemplo): aquecimento, N vezes forte/leve, desaquecimento. */
+@Serializable
+data class Intervalos(
+    val aquecimentoMin: Int = 0,
+    val forteSeg: Int,
+    val leveSeg: Int,
+    val vezes: Int,
+    val desaquecimentoMin: Int = 0
+) {
+    val totalSeg: Int get() = aquecimentoMin * 60 + vezes * (forteSeg + leveSeg) + desaquecimentoMin * 60
+
+    /** As fases em ordem: nome e duração em segundos. */
+    fun fases(): List<Pair<String, Int>> = buildList {
+        if (aquecimentoMin > 0) add("Aquecimento" to aquecimentoMin * 60)
+        repeat(vezes) { k ->
+            add("Forte ${k + 1}/$vezes" to forteSeg)
+            add("Leve ${k + 1}/$vezes" to leveSeg)
+        }
+        if (desaquecimentoMin > 0) add("Desaquecimento" to desaquecimentoMin * 60)
+    }
+}
 
 @Serializable
 enum class Unidade(val sufixo: String) { REPS("reps"), SEG("s"), MIN("min") }
@@ -94,7 +117,9 @@ data class ItemTreino(
     val carga: String? = null,
     val descansoSeg: Int? = null,
     /** id do tutorial (ver assets/tutoriais); se faltar, usa o exId */
-    val tutorial: String? = null
+    val tutorial: String? = null,
+    /** cardio intervalado: o cronômetro da dungeon conduz as fases */
+    val intervalos: Intervalos? = null
 )
 
 /** Uma série registrada na dungeon: reps (ou segundos/minutos) feitas de verdade e a carga usada. */
@@ -132,8 +157,14 @@ data class RegistroTreino(
     val origem: String,
     val minutos: Long,
     val itens: List<String> = emptyList(),
-    val completo: Boolean = true
+    val completo: Boolean = true,
+    /** id do exercício -> o que foi feito em cada série (para mostrar "última vez" e sugerir progressão) */
+    val desempenho: Map<String, List<Int>> = emptyMap()
 )
+
+/** Uma pesagem. origem: "app" ou o app de saúde de onde veio. */
+@Serializable
+data class RegistroPeso(val data: String, val kg: Double, val origem: String = "app")
 
 @Serializable
 data class Atributos(val forca: Int = 1, val energia: Int = 1, val agilidade: Int = 1, val vitalidade: Int = 1)
@@ -185,5 +216,8 @@ data class Estado(
     val lembreteAtivo: Boolean = false,
     val lembreteHora: Int = 19,
     // registro do Sistema
-    val mensagens: List<Mensagem> = emptyList()
+    val mensagens: List<Mensagem> = emptyList(),
+    // peso corporal
+    val pesos: List<RegistroPeso> = emptyList(),
+    val pesoPremiado: String = ""
 )

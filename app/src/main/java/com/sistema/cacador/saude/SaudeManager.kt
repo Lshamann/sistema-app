@@ -6,6 +6,8 @@ import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.units.Mass
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.request.AggregateRequest
@@ -25,8 +27,10 @@ class SaudeManager(private val context: Context) {
     val LER_TREINOS = HealthPermission.getReadPermission(ExerciseSessionRecord::class)
     val SONO = HealthPermission.getReadPermission(SleepSessionRecord::class)
     val GRAVAR_TREINOS = HealthPermission.getWritePermission(ExerciseSessionRecord::class)
+    val LER_PESO = HealthPermission.getReadPermission(WeightRecord::class)
+    val GRAVAR_PESO = HealthPermission.getWritePermission(WeightRecord::class)
 
-    val permissoes: Set<String> = setOf(PASSOS, LER_TREINOS, SONO, GRAVAR_TREINOS)
+    val permissoes: Set<String> = setOf(PASSOS, LER_TREINOS, SONO, GRAVAR_TREINOS, LER_PESO, GRAVAR_PESO)
 
     fun disponibilidade(): Int = HealthConnectClient.getSdkStatus(context)
 
@@ -59,6 +63,25 @@ class SaudeManager(private val context: Context) {
                 timeRangeFilter = TimeRangeFilter.between(inicio, fim)
             )
         ).records
+
+    suspend fun pesos(inicio: Instant, fim: Instant): List<WeightRecord> =
+        client.readRecords(
+            ReadRecordsRequest(
+                recordType = WeightRecord::class,
+                timeRangeFilter = TimeRangeFilter.between(inicio, fim)
+            )
+        ).records
+
+    /** Grava a pesagem feita no app, para aparecer no Samsung Health / Google Fit também. */
+    suspend fun gravarPeso(kg: Double, quando: Instant) {
+        val registro = WeightRecord(
+            time = quando,
+            zoneOffset = ZoneId.systemDefault().rules.getOffset(quando),
+            weight = Mass.kilograms(kg),
+            metadata = Metadata.manualEntry()
+        )
+        client.insertRecords(listOf(registro))
+    }
 
     /** Grava uma dungeon concluída como treino, para aparecer no Samsung Health / Google Fit também. */
     suspend fun gravarTreino(inicio: Instant, fim: Instant, titulo: String, semEquipamento: Boolean) {

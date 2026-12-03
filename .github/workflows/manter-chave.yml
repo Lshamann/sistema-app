@@ -1,0 +1,17 @@
+name: Manter chave
+
+# O cache do GitHub apaga o que fica 7 dias sem uso. Isto acessa a chave de assinatura a cada 5 dias
+# para ela não sumir (se sumisse, o próximo APK não instalaria por cima do anterior).
+on:
+  schedule:
+    - cron: "17 9 */5 * *"
+  workflow_dispatch:
+
+jobs:
+  manter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: app/chave/arise.keystore
+          key: arise-chave-v1

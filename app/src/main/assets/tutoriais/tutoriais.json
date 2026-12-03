@@ -921,5 +921,35 @@
    "Termine caminhando."
   ],
   "atencao": "Não se segure nas barras laterais."
+ },
+ {
+  "id": "hand_grip",
+  "nome": "Hand grip",
+  "aliases": [
+   "custom_hand_grip"
+  ],
+  "imagens": [],
+  "passos": [
+   "Ajuste a mola numa carga em que o alvo de repetições saia com esforço, mas com o movimento completo.",
+   "Segure com a palma virada para você, cabo apoiado na base dos dedos.",
+   "Feche até os cabos se encostarem, segure 1 segundo e abra devagar, controlando a volta.",
+   "Faça todas as repetições com uma mão e depois troque."
+  ],
+  "atencao": "Punho reto, sem dobrar para trás. Se doer o cotovelo ou o punho, diminua a carga."
+ },
+ {
+  "id": "hand_grip_isometrico",
+  "nome": "Hand grip isométrico",
+  "aliases": [
+   "custom_hand_grip_isometrico"
+  ],
+  "imagens": [],
+  "passos": [
+   "Ajuste uma carga em que você consiga segurar fechado pelo tempo do alvo.",
+   "Feche o hand grip até os cabos se encostarem.",
+   "Segure fechado o tempo todo, respirando normalmente.",
+   "Solte devagar e troque de mão."
+  ],
+  "atencao": "Não prenda a respiração. Se a mão abrir antes do fim, registre o tempo que aguentou."
  }
 ]

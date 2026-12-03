@@ -18,13 +18,31 @@ android {
         applicationId = "com.sistema.cacador"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        // o número do build do GitHub vira a versão, para o Android aceitar a atualização por cima
+        val build = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+        versionCode = build
+        versionName = "0.2.$build"
+    }
+
+    // Chave fixa: todo APK sai com a mesma assinatura e atualiza por cima sem perder o progresso.
+    // A chave não fica no repositório (ele é público): o GitHub Actions cria uma vez e guarda no cache dele.
+    val chave = file("chave/arise.keystore")
+    signingConfigs {
+        if (chave.exists()) create("fixa") {
+            storeFile = chave
+            storePassword = "arise-pessoal"
+            keyAlias = "arise"
+            keyPassword = "arise-pessoal"
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfigs.findByName("fixa")?.let { signingConfig = it }
+        }
         release {
             isMinifyEnabled = false
+            signingConfigs.findByName("fixa")?.let { signingConfig = it }
         }
     }
 
@@ -35,6 +53,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

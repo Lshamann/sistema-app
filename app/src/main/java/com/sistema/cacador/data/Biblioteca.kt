@@ -50,6 +50,10 @@ object Biblioteca {
         Exercicio("swing", "Kettlebell swing", FORCA, mapOf("Glúteos" to 1.0, "Posteriores" to 0.8, "Lombar" to 0.5, "Ombros" to 0.2), setOf(KETTLEBELL), base = 15),
         Exercicio("remada_elastico", "Remada com elástico", FORCA, mapOf("Dorsais" to 1.0, "Bíceps" to 0.4), setOf(ELASTICO), base = 15),
         Exercicio("face_pull", "Face pull com elástico", FORCA, mapOf("Trapézio" to 0.8, "Ombros" to 0.7), setOf(ELASTICO, POLIA), base = 15),
+        Exercicio("hand_grip", "Hand grip", FORCA, mapOf("Antebraços" to 1.0), setOf(HAND_GRIP), base = 12,
+            dica = "Alvo por mão. Feche até o fim, segure 1 s e abra devagar."),
+        Exercicio("hand_grip_isometrico", "Hand grip isométrico", FORCA, mapOf("Antebraços" to 1.0), setOf(HAND_GRIP), unidade = SEG, base = 20,
+            dica = "Alvo por mão. Feche e segure fechado."),
         Exercicio("pular_corda", "Pular corda", CARDIO, mapOf("Panturrilhas" to 1.0, "Ombros" to 0.3, "Antebraços" to 0.3), setOf(CORDA), impacto = true, unidade = SEG, base = 60),
 
         // ---- academia ----

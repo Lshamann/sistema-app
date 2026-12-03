@@ -2,7 +2,7 @@ name: Gerar APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, melhorias]
     paths-ignore:
       - 'docs/**'
       - '**.md'
@@ -24,6 +24,35 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # A mesma chave de assinatura em todo build, para o APK novo instalar por cima do antigo.
+      # Ela fica só no cache do GitHub Actions (o repositório é público). O "Manter chave" acessa o cache toda semana.
+      - name: Chave de assinatura
+        id: chave
+        uses: actions/cache/restore@v4
+        with:
+          path: app/chave/arise.keystore
+          key: arise-chave-v1
+
+      - name: Criar a chave na primeira vez
+        if: steps.chave.outputs.cache-hit != 'true'
+        env:
+          CHAVE_B64: ${{ secrets.ARISE_KEYSTORE }}
+        run: |
+          mkdir -p app/chave
+          if [ -n "$CHAVE_B64" ]; then
+            echo "$CHAVE_B64" | base64 -d > app/chave/arise.keystore
+          else
+            keytool -genkeypair -keystore app/chave/arise.keystore -storepass arise-pessoal -keypass arise-pessoal \
+              -alias arise -keyalg RSA -keysize 2048 -validity 36500 -dname "CN=Arise, O=Uso pessoal, C=BR"
+          fi
+
+      - name: Guardar a chave
+        if: steps.chave.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: app/chave/arise.keystore
+          key: arise-chave-v1
+
       - name: Compilar
         run: |
           chmod +x gradlew
@@ -35,6 +64,7 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
 
       - name: Publicar o APK para baixar no celular
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}

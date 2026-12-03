@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.SleepSessionRecord
+import androidx.health.connect.client.records.WeightRecord
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.sistema.cacador.data.*
@@ -180,10 +181,14 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
                     " [alvo ${item.series}×${item.alvo}]"
             }
             val completa = treino.itens.indices.all { i -> (s0.treinoSeries[i]?.size ?: if (i in s0.treinoFeitos) treino.itens[i].series else 0) >= treino.itens[i].series }
+            val desempenho = treino.itens.indices
+                .mapNotNull { i -> s0.treinoSeries[i]?.takeIf { it.isNotEmpty() }?.let { treino.itens[i].exId to it.map { f -> f.valor } } }
+                .toMap()
             s = s.copy(historico = (s.historico + RegistroTreino(
                 data = hoje(), nome = treino.nome, origem = "Sistema",
-                minutos = Duration.between(inicio, fim).toMinutes(), itens = linhas, completo = completa
-            )).takeLast(80))
+                minutos = Duration.between(inicio, fim).toMinutes(), itens = linhas, completo = completa,
+                desempenho = desempenho
+            )).takeLast(120))
             val xp = 20L * feitosIdx.size + if (completa) 60L else 0L
             val a = s.atributos
             s = s.copy(
@@ -205,6 +210,49 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
                 runCatching { saude.gravarTreino(inicio, fim, "Arise: ${treino.nome}", semEquip) }
             }
         }
+    }
+
+    // ---------------- peso ----------------
+
+    fun registrarPeso(kg: Double) {
+        if (kg !in 30.0..300.0) return
+        val valor = Math.round(kg * 10) / 10.0
+        atualizar { e0 ->
+            val hoje = hoje()
+            var e = e0.copy(
+                pesos = (e0.pesos.filterNot { it.data == hoje } + RegistroPeso(hoje, valor)).sortedBy { it.data }.takeLast(400),
+                perfil = e0.perfil?.copy(pesoKg = valor)
+            )
+            val anterior = e0.pesos.lastOrNull { it.data < hoje }
+            val dif = anterior?.let { valor - it.kg }
+            val txt = "[PESAGEM] %.1f kg".format(valor) + (if (anterior != null && dif != null) " (%+.1f kg desde %s)".format(dif, dataCurta(anterior.data)) else "") + "."
+            if (e.pesoPremiado != hoje) {
+                e = Jogo.msg(e.copy(pesoPremiado = hoje), "$txt +10 XP.")
+                e = Jogo.ganharXp(e, 10)
+            } else e = Jogo.msg(e, txt)
+            e
+        }
+        if (saude.GRAVAR_PESO in _saude.value.concedidas) {
+            viewModelScope.launch { runCatching { saude.gravarPeso(valor, Instant.now()) } }
+        }
+    }
+
+    fun apagarPeso(data: String) = atualizar { e -> e.copy(pesos = e.pesos.filterNot { it.data == data }) }
+
+    private fun dataCurta(iso: String): String =
+        runCatching { LocalDate.parse(iso).let { "%02d/%02d".format(it.dayOfMonth, it.monthValue) } }.getOrDefault(iso)
+
+    // ---------------- backup ----------------
+
+    /** Todo o progresso num JSON, para guardar fora do app. */
+    fun exportarBackup(): String = repo.exportar(_estado.value)
+
+    /** Troca o progresso pelo do arquivo. Devolve a mensagem para mostrar. */
+    fun importarBackup(texto: String): String {
+        val novo = repo.importar(texto) ?: return "Esse arquivo não é um backup do Arise."
+        atualizar { verificarDia(Jogo.msg(novo, "[SISTEMA] Progresso restaurado do backup.")) }
+        if (novo.lembreteAtivo) Lembretes.agendar(app, novo.lembreteHora) else Lembretes.cancelar(app)
+        return "Progresso restaurado: nível ${novo.nivel}, ${novo.historico.size} treinos no histórico."
     }
 
     // ---------------- lembrete ----------------
@@ -326,7 +374,8 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
         val treinos: List<ExerciseSessionRecord>,
         val sonos: List<SleepSessionRecord>,
         val agora: Instant,
-        val inicioSemana: Instant
+        val inicioSemana: Instant,
+        val pesos: List<WeightRecord> = emptyList()
     )
 
     private suspend fun sincronizarAgora() {
@@ -347,8 +396,9 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
             } else emptyList()
             val treinos = if (saude.LER_TREINOS in conc) saude.treinos(inicioSemana, agora) else emptyList()
             val sonos = if (saude.SONO in conc) saude.sono(hoje.minusDays(2).atStartOfDay(zona).toInstant(), agora) else emptyList()
+            val pesos = if (saude.LER_PESO in conc) runCatching { saude.pesos(hoje.minusDays(60).atStartOfDay(zona).toInstant(), agora) }.getOrDefault(emptyList()) else emptyList()
 
-            val dados = Dados(passos, treinos, sonos, agora, inicioSemana)
+            val dados = Dados(passos, treinos, sonos, agora, inicioSemana, pesos)
             atualizar { aplicarSaude(it, dados) }
         } catch (ex: Exception) {
             _saude.update { it.copy(erro = ex.message ?: "Erro ao ler o Health Connect") }
@@ -429,6 +479,22 @@ class AppViewModel(private val app: Application) : AndroidViewModel(app) {
                 e = Jogo.msg(e, "[+10 XP] Você dormiu $horas h. Com 7 h, a Vitalidade sobe.")
                 e = Jogo.ganharXp(e, 10)
             }
+        }
+
+        // pesagens de outros apps (balança, Samsung Health): a mais recente de cada dia
+        val externas = d.pesos.filter { it.metadata.dataOrigin.packageName != app.packageName }
+            .groupBy { it.time.atZone(ZoneId.systemDefault()).toLocalDate().toString() }
+            .mapValues { (_, l) -> l.maxBy { it.time } }
+        if (externas.isNotEmpty()) {
+            val dias = e.pesos.associateBy { it.data }.toMutableMap()
+            externas.forEach { (dia, r) ->
+                val atual = dias[dia]
+                if (atual == null || atual.origem != "app") {
+                    dias[dia] = RegistroPeso(dia, Math.round(r.weight.inKilograms * 10) / 10.0, SaudeManager.origem(r.metadata.dataOrigin.packageName))
+                }
+            }
+            val lista = dias.values.sortedBy { it.data }.takeLast(400)
+            e = e.copy(pesos = lista, perfil = e.perfil?.copy(pesoKg = lista.last().kg))
         }
 
         return e.copy(

@@ -86,6 +86,7 @@ fun App(vm: AppViewModel) {
     }
 
     var aba by rememberSaveable { mutableIntStateOf(0) }
+    val corpo = remember { CorpoWeb() }
     Scaffold(
         containerColor = Cores.fundo,
         bottomBar = {
@@ -110,10 +111,10 @@ fun App(vm: AppViewModel) {
     ) { pad ->
         Box(Modifier.fillMaxSize().padding(pad)) {
             when (aba) {
-                0 -> StatusTela(vm)
+                0 -> StatusTela(vm) { aba = it }
                 1 -> MissaoTela(vm)
                 2 -> DungeonsTela(vm)
-                3 -> CorpoTela(vm)
+                3 -> CorpoTela(vm, corpo)
                 else -> BossTela(vm)
             }
         }

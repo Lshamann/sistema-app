@@ -41,6 +41,34 @@ object Jogo {
         return if (ex.unidade == Unidade.REPS) min(100, escalado) else min(60, escalado)
     }
 
+    private val DIAS = listOf("segunda", "terca", "quarta", "quinta", "sexta", "sabado", "domingo")
+
+    private fun semAcento(s: String): String =
+        java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase()
+
+    /** O treino marcado para hoje (campo "dia" do plano: "Segunda", "Seg e Qui", "sábado"...). */
+    fun ehHoje(dia: String?, hoje: java.time.LocalDate = java.time.LocalDate.now()): Boolean {
+        if (dia.isNullOrBlank()) return false
+        val alvo = DIAS[hoje.dayOfWeek.value - 1]
+        return Regex("[a-z]+").findAll(semAcento(dia)).any { p -> p.value.length >= 3 && alvo.startsWith(p.value.take(3)) }
+    }
+
+    /** Desempenho das últimas sessões de um exercício (mais recente primeiro). */
+    fun ultimas(e: Estado, exId: String, quantas: Int = 2): List<List<Int>> =
+        e.historico.asReversed().mapNotNull { it.desempenho[exId] }.filter { it.isNotEmpty() }.take(quantas)
+
+    /** Se as duas últimas sessões bateram o alvo em todas as séries, sugere subir um pouco. */
+    fun sugestao(e: Estado, item: ItemTreino, unidade: Unidade): Int? {
+        if (unidade == Unidade.MIN) return null
+        val u = ultimas(e, item.exId, 2)
+        if (u.size < 2 || u.any { s -> s.size < item.series || s.take(item.series).any { it < item.alvo } }) return null
+        return item.alvo + when {
+            unidade == Unidade.SEG -> 5
+            item.alvo < 10 -> 1
+            else -> 2
+        }
+    }
+
     fun msg(e: Estado, texto: String): Estado =
         e.copy(mensagens = (listOf(Mensagem(System.currentTimeMillis(), texto)) + e.mensagens).take(40))
 

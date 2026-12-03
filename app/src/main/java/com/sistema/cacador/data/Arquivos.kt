@@ -31,7 +31,9 @@ data class ItemArquivo(
     val descansoSeg: Int? = null,
     val dica: String? = null,
     /** id de um tutorial do app (lista no guia do formato) */
-    val tutorial: String? = null
+    val tutorial: String? = null,
+    /** cardio intervalado: {aquecimentoMin, forteSeg, leveSeg, vezes, desaquecimentoMin} */
+    val intervalos: Intervalos? = null
 )
 
 @Serializable
@@ -112,6 +114,8 @@ data class RelatorioArquivo(
     val exerciciosDaBiblioteca: List<String>,
     val musculosValidos: List<String>,
     val tutoriaisDisponiveis: List<String> = emptyList(),
+    /** pesagens (mais antiga primeiro), do app e do Health Connect */
+    val historicoPeso: List<RegistroPeso> = emptyList(),
     val comoResponder: String
 )
 
@@ -125,7 +129,8 @@ object Arquivos {
         "Para o Claude: analise este relatório e responda com um JSON no formato \"sistema-plano\" versão 1: " +
             "{formato, versao, autor, criadoEm, validoAte, notas, missao: [item], treinos: [{nome, foco, rank, dia, notas, itens: [item]}]}. " +
             "Cada item: {exercicio (id da lista exerciciosDaBiblioteca) OU nome + tipo (forca|cardio|mobilidade) + musculos (nomes de musculosValidos, peso 0 a 1), " +
-            "unidade (reps|s|min), series, alvo, carga, descansoSeg, dica, tutorial (id da lista tutoriaisDisponiveis, opcional)}. Até 7 treinos, até 15 itens cada. " +
+            "unidade (reps|s|min), series, alvo, carga, descansoSeg, dica, tutorial (id da lista tutoriaisDisponiveis, opcional), " +
+            "intervalos (opcional, cardio em min: {aquecimentoMin, forteSeg, leveSeg, vezes, desaquecimentoMin})}. Até 7 treinos, até 15 itens cada. " +
             "A missão diária tem 3 a 5 itens curtos. O jogador importa o JSON no app em Dungeons › Receber plano."
 
     // ---------------- ler plano ----------------
@@ -174,7 +179,16 @@ object Arquivos {
                 dica = a.dica?.takeIf { it.isNotBlank() },
                 carga = a.carga?.takeIf { it.isNotBlank() },
                 descansoSeg = a.descansoSeg?.coerceIn(0, 600),
-                tutorial = a.tutorial?.trim()?.takeIf { it.isNotEmpty() }
+                tutorial = a.tutorial?.trim()?.takeIf { it.isNotEmpty() },
+                intervalos = a.intervalos?.let { iv ->
+                    Intervalos(
+                        aquecimentoMin = iv.aquecimentoMin.coerceIn(0, 30),
+                        forteSeg = iv.forteSeg.coerceIn(5, 600),
+                        leveSeg = iv.leveSeg.coerceIn(5, 600),
+                        vezes = iv.vezes.coerceIn(1, 30),
+                        desaquecimentoMin = iv.desaquecimentoMin.coerceIn(0, 30)
+                    )
+                }
             )
         }
 
@@ -258,7 +272,8 @@ object Arquivos {
             carga = i.carga,
             descansoSeg = i.descansoSeg,
             dica = i.dica,
-            tutorial = i.tutorial
+            tutorial = i.tutorial,
+            intervalos = i.intervalos
         )
     }
 
@@ -273,7 +288,7 @@ object Arquivos {
             comentarioDoJogador = comentario.trim(),
             perfil = PerfilRelatorio(
                 idade = perfil.idade,
-                pesoKg = perfil.pesoKg,
+                pesoKg = e.pesos.lastOrNull()?.kg ?: perfil.pesoKg,
                 alturaCm = perfil.alturaCm,
                 imc = (perfil.imc * 10).roundToInt() / 10.0,
                 nivel = perfil.nivel.rotulo,
@@ -297,6 +312,7 @@ object Arquivos {
             exerciciosDaBiblioteca = GeradorPlano.disponiveis(perfil).map { "${it.id}: ${it.nome} (${it.tipo.name.lowercase()}, ${it.unidade.sufixo})" },
             musculosValidos = MUSCULOS,
             tutoriaisDisponiveis = tutoriais,
+            historicoPeso = e.pesos.takeLast(30),
             comoResponder = COMO_RESPONDER
         )
         return escritor.encodeToString(rel)

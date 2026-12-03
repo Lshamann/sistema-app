@@ -31,7 +31,7 @@ import java.util.Date
 import java.util.Locale
 
 @Composable
-fun StatusTela(vm: AppViewModel) {
+fun StatusTela(vm: AppViewModel, irPara: (Int) -> Unit = {}) {
     val e by vm.estado.collectAsState()
     val saude by vm.saudeStatus.collectAsState()
     val perfil = e.perfil ?: return
@@ -82,6 +82,12 @@ fun StatusTela(vm: AppViewModel) {
                 }
             }
         }
+
+        item { HojeCartao(vm, e, irPara) }
+
+        item { PesoCartao(vm, e) }
+
+        item { SemanaCartao(e) }
 
         item {
             val a = e.atributos
@@ -141,6 +147,8 @@ fun StatusTela(vm: AppViewModel) {
             }
         }
 
+        item { UltimosTreinosCartao(e) }
+
         item { LembreteCartao(vm) }
 
         item { Rotulo("Registro do Sistema") }
@@ -151,6 +159,13 @@ fun StatusTela(vm: AppViewModel) {
         item {
             Spacer(Modifier.height(8.dp))
             BotaoSistema("Refazer cadastro e plano", Modifier.fillMaxWidth(), primario = false) { vm.refazerCadastro() }
+        }
+
+        item { BackupCartao(vm) }
+
+        item {
+            Text("Arise ${com.sistema.cacador.BuildConfig.VERSION_NAME}", color = Cores.apagado, fontSize = 11.sp,
+                modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally))
         }
     }
 }
