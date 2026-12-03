@@ -10,7 +10,7 @@ O app **Arise** (treino estilo Solo Leveling, Android; o "Sistema" é o narrador
 
 ## O que vem no relatório
 
-`perfil` (idade, peso, altura, IMC, nível, objetivo, local, equipamentos, dias por semana), `comentarioDoJogador`, `jogador` (nível, rank, atributos, sequência), `missoesConcluidasUltimos30Dias`, `historico` (dungeons do app com as reps feitas em cada série, a carga usada e o alvo, ex.: "Flexão: 12, 11, 9 reps [alvo 4×12]"; treinos importados do Samsung Health/Google com minutos), `bosses` (flexões máximas, agachamentos em 1 min, prancha), `cargaMuscularAtual` (% de fadiga estimada por músculo), `saude` (passos por dia, cardio na semana, sono), `planoAtual` e `exerciciosDaBiblioteca` (só os que o equipamento dele permite).
+`perfil` (idade, peso, altura, IMC, nível, objetivo, local, equipamentos, dias por semana), `historicoPeso` (pesagens do app e do Health Connect), `comentarioDoJogador`, `jogador` (nível, rank, atributos, sequência), `missoesConcluidasUltimos30Dias`, `historico` (dungeons do app com as reps feitas em cada série, a carga usada e o alvo, ex.: "Flexão: 12, 11, 9 reps [alvo 4×12]"; treinos importados do Samsung Health/Google com minutos; nas dungeons, `desempenho` traz o valor de cada série por id de exercício), `bosses` (flexões máximas, agachamentos em 1 min, prancha), `cargaMuscularAtual` (% de fadiga estimada por músculo), `saude` (passos por dia, cardio na semana, sono), `planoAtual` e `exerciciosDaBiblioteca` (só os que o equipamento dele permite).
 
 ## Formato da resposta (versão 1)
 
@@ -53,6 +53,7 @@ Regras que o app valida:
 - `series` de 1 a 10, `alvo` de 1 a 1000. Até 7 treinos, até 15 itens por treino, missão com 3 a 5 itens.
 - `rank`: E, D, C, B, A ou S (só visual).
 - `carga` é texto livre ("40 kg", "elástico forte", "RPE 8"). `descansoSeg` de 0 a 600: o app conta esse descanso após cada série.
+- `intervalos` (opcional, para cardio em `min`, ex.: bicicleta): `{ "aquecimentoMin": 5, "forteSeg": 60, "leveSeg": 60, "vezes": 10, "desaquecimentoMin": 5 }`. O cronômetro da dungeon conduz as fases com bipe e vibração. Faça o `alvo` (min) bater com o total.
 - `tutorial` (opcional): id da tabela de tutoriais abaixo. Exercícios da biblioteca já acham o tutorial pelo id; use o campo para exercícios personalizados (ex.: `"nome": "Remada invertida na mesa", "tutorial": "remada_invertida"`).
 - Sem `missao`, o app mantém a missão atual.
 - O app aceita a mensagem inteira: ele pega do primeiro `{` ao último `}`. Mande **um único** JSON por resposta.
@@ -95,6 +96,8 @@ Peitoral, Ombros, Tríceps, Bíceps, Antebraços, Trapézio, Dorsais, Lombar, Ab
 | `swing` | Kettlebell swing | forca | reps | kettlebell | Glúteos, Posteriores, Lombar, Ombros |
 | `remada_elastico` | Remada com elástico | forca | reps | elástico | Dorsais, Bíceps |
 | `face_pull` | Face pull com elástico | forca | reps | elástico, polia | Trapézio, Ombros |
+| `hand_grip` | Hand grip | forca | reps | hand grip | Antebraços |
+| `hand_grip_isometrico` | Hand grip isométrico | forca | s | hand grip | Antebraços |
 | `pular_corda` | Pular corda | cardio | s | corda | Panturrilhas, Ombros, Antebraços |
 | `supino` | Supino reto | forca | reps | barra e anilhas | Peitoral, Tríceps, Ombros |
 | `agachamento_barra` | Agachamento com barra | forca | reps | barra e anilhas | Quadríceps, Glúteos, Lombar, Posteriores |
@@ -134,12 +137,14 @@ O app tem tutorial (passo a passo, e imagens quando indicado) para todos os exer
 | `alongamento_posterior` | Alongamento de posterior | sim |
 | `alongamento_quadriceps` | Alongamento de quadríceps | sim |
 | `gato` | Gato e vaca | sim |
+| `hand_grip` | Hand grip | não |
+| `hand_grip_isometrico` | Hand grip isométrico | não |
 
 ## Como montar um bom plano
 
 - Respeite os dias por semana, o local e os equipamentos do perfil. Prefira ids de `exerciciosDaBiblioteca`.
 - Leia `comentarioDoJogador` primeiro. Dor articular ou lesão: tire o exercício que agrava, reduza volume e recomende procurar um profissional; não prescreva reabilitação.
-- Progressão: compare as reps feitas com o alvo no `historico`. Se ele completou todas as séries com folga, suba carga ou repetições aos poucos (cerca de 5 a 10%). Se abandonou dungeons ou a carga muscular está alta (acima de 70%) em vários músculos, reduza volume.
+- Progressão: compare as reps feitas com o alvo no `historico` (o app já sugere +1 a 2 reps ou +5 s quando o alvo é batido em 2 sessões seguidas). Se ele completou todas as séries com folga, suba carga ou repetições aos poucos (cerca de 5 a 10%). Se abandonou dungeons ou a carga muscular está alta (acima de 70%) em vários músculos, reduza volume.
 - IMC 30 ou mais, ou idade 55 ou mais: evite impacto (saltos, corrida); use caminhada, bicicleta, elíptico.
 - Use o histórico do Samsung Health/Google para equilibrar cardio e força.
 - A cada 4 a 6 semanas, uma semana mais leve (deload).
